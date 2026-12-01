@@ -1,3 +1,12 @@
+## v0.49.0
+
+[v0.48.1...v0.49.0](https://github.com/jannchie/liora/compare/v0.48.1...v0.49.0)
+
+### :sparkles: Features
+
+- **depth**: generate depth maps on the server with Depth Anything V2 - By [Jianqi Pan](mailto:jannchie@gmail.com) in [88a5785](https://github.com/jannchie/liora/commit/88a5785)
+- **gallery**: add depth parallax to the photo viewer behind a site setting - By [Jianqi Pan](mailto:jannchie@gmail.com) in [e716c3a](https://github.com/jannchie/liora/commit/e716c3a)
+
 ## v0.48.1
 
 [v0.48.0...v0.48.1](https://github.com/jannchie/liora/compare/v0.48.0...v0.48.1)
