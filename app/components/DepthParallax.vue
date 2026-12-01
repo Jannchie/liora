@@ -1,5 +1,14 @@
 <script setup lang="ts">
-import type { Mesh, OrthographicCamera, Scene, ShaderMaterial, Texture, Vector2, WebGLRenderer } from 'three'
+import type {
+  Mesh,
+  OrthographicCamera,
+  Scene,
+  ShaderMaterial,
+  Texture,
+  Vector2,
+  WebGLRenderer,
+  WebGLRenderTarget,
+} from 'three'
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { needsTiltPermission, prefersDeviceTilt, requestTiltPermission, subscribeDeviceTilt } from '~/utils/device-tilt'
 
@@ -9,7 +18,13 @@ import { needsTiltPermission, prefersDeviceTilt, requestTiltPermission, subscrib
  * the canvas is pixel-for-pixel the plain image, so it can sit on top of an
  * <img> and take over without a visible switch.
  *
- * The shader is a port of img-auto-parallax's parallax.wgsl (MIT, Anthony Fu).
+ * Pixels the photo never showed — background uncovered as a nearer surface
+ * slides away — come from a "background plate": the photo with every
+ * potential occluder removed and the gap filled by push-pull from the
+ * background around it. The plate is built once per image, so the fill is
+ * steady from frame to frame.
+ *
+ * After img-auto-parallax (MIT, Anthony Fu): parallax.wgsl, fill-background.wgsl.
  */
 const props = withDefaults(
   defineProps<{
@@ -42,6 +57,7 @@ interface UniformValue<T> {
 interface ParallaxUniforms extends Record<string, UniformValue<unknown>> {
   uImage: UniformValue<Texture | null>
   uDepth: UniformValue<Texture | null>
+  uPlate: UniformValue<Texture | null>
   uPointer: UniformValue<Vector2>
   uDepthSize: UniformValue<Vector2>
   uFitScale: UniformValue<Vector2>
@@ -49,6 +65,7 @@ interface ParallaxUniforms extends Record<string, UniformValue<unknown>> {
   uStrength: UniformValue<number>
   uFocus: UniformValue<number>
   uAspect: UniformValue<number>
+  uSteps: UniformValue<number>
 }
 
 const vertexShader = `
@@ -59,24 +76,98 @@ void main() {
 }
 `
 
+/* ---------------- background plate (push-pull fill) ---------------- */
+
+/** One axis of a separable min filter over nearness: the farthest depth within reach. */
+const minFilterShader = `
+precision highp float;
+varying vec2 vUv;
+uniform sampler2D uSource;
+uniform vec2 uStep;
+uniform float uRadius;
+void main() {
+  float m = texture2D(uSource, vUv).r;
+  for (int i = 1; i <= 64; i++) {
+    if (float(i) > uRadius) {
+      break;
+    }
+    m = min(m, min(texture2D(uSource, vUv + uStep * float(i)).r, texture2D(uSource, vUv - uStep * float(i)).r));
+  }
+  gl_FragColor = vec4(m, 0.0, 0.0, 1.0);
+}
+`
+
+/**
+ * Level 0 of the fill pyramid. Alpha is how much real background a texel holds:
+ * anything clearly nearer than the farthest depth within parallax reach may be
+ * covering something, so it is cut out (alpha 0) and filled from around.
+ */
+const seedShader = `
+precision highp float;
+varying vec2 vUv;
+uniform sampler2D uImage;
+uniform sampler2D uDepth;
+uniform sampler2D uMin;
+void main() {
+  float n = texture2D(uDepth, vUv).r;
+  float far = texture2D(uMin, vUv).r;
+  float weight = 1.0 - smoothstep(0.05, 0.1, n - far);
+  gl_FragColor = vec4(texture2D(uImage, vUv).rgb, weight);
+}
+`
+
+/** Push: level k to k+1, a weighted 2x2 average. Any real background below makes the texel count. */
+const pushShader = `
+precision highp float;
+varying vec2 vUv;
+uniform sampler2D uChild;
+uniform vec2 uChildTexel;
+void main() {
+  vec3 sum = vec3(0.0);
+  float weight = 0.0;
+  for (int dy = 0; dy < 2; dy++) {
+    for (int dx = 0; dx < 2; dx++) {
+      vec4 c = texture2D(uChild, vUv + (vec2(float(dx), float(dy)) - 0.5) * uChildTexel);
+      sum += c.rgb * c.a;
+      weight += c.a;
+    }
+  }
+  gl_FragColor = weight > 0.0 ? vec4(sum / weight, min(1.0, weight)) : vec4(0.0);
+}
+`
+
+/** Pull: holes at level k take the (already filled) coarser level's colour, bilinearly. */
+const pullShader = `
+precision highp float;
+varying vec2 vUv;
+uniform sampler2D uFine;
+uniform sampler2D uCoarse;
+void main() {
+  vec4 fine = texture2D(uFine, vUv);
+  vec3 coarse = texture2D(uCoarse, vUv).rgb;
+  gl_FragColor = vec4(mix(coarse, fine.rgb, fine.a), 1.0);
+}
+`
+
+/* ---------------- parallax ---------------- */
+
 const fragmentShader = `
 precision highp float;
 varying vec2 vUv;
 
 uniform sampler2D uImage;
 uniform sampler2D uDepth;
-uniform vec2 uPointer;    // -1..1, y up
-uniform vec2 uDepthSize;  // depth map size in px
-uniform vec2 uFitScale;   // image uv = canvas uv * scale + offset (object-fit: contain)
+uniform sampler2D uPlate;  // background plate, depth-map resolution
+uniform vec2 uPointer;     // -1..1, y up
+uniform vec2 uDepthSize;   // depth map size in px
+uniform vec2 uFitScale;    // image uv = canvas uv * scale + offset (object-fit: contain)
 uniform vec2 uFitOffset;
-uniform float uStrength;  // max shift, fraction of image height
-uniform float uFocus;     // nearness that stays still
-uniform float uAspect;    // image width / height
+uniform float uStrength;   // max shift, fraction of image height
+uniform float uFocus;      // nearness that stays still
+uniform float uAspect;     // image width / height
+uniform float uSteps;      // march layers; fixed per strength so samples do not jump as the pointer moves
 
-const int MAX_STEPS = 64;
-const int HOLE_TAPS = 4;
-/* Nearness jump between two march steps that marks an occlusion edge. */
-const float DISOCCLUSION_JUMP = 0.12;
+const int MAX_STEPS = 96;
 
 float nearnessAt(vec2 uv) {
   return texture2D(uDepth, clamp(uv, 0.0, 1.0)).r;
@@ -86,26 +177,8 @@ vec3 colourAt(vec2 uv) {
   return texture2D(uImage, clamp(uv, 0.0, 1.0)).rgb;
 }
 
-/* Revealed background: average a short run of background-depth samples across
-   the direction of motion, so the gap reads as a soft continuation of what is
-   behind instead of one edge pixel smeared into lines. */
-vec3 holeColour(vec2 s, float background, vec2 o) {
-  vec2 dir = normalize(o * uDepthSize + vec2(1e-6, 0.0));
-  vec2 across = vec2(-dir.y, dir.x) / uDepthSize;
-  vec2 along = dir / uDepthSize;
-  vec3 sum = vec3(0.0);
-  float weight = 0.0;
-  for (int k = -HOLE_TAPS; k <= HOLE_TAPS; k++) {
-    for (int j = 0; j < 3; j++) {
-      vec2 p = s + across * float(k) * 2.0 - along * float(j) * 3.0;
-      if (nearnessAt(p) <= background + 0.08) {
-        float w = 1.0 / (1.0 + abs(float(k)) * 0.35);
-        sum += colourAt(p) * w;
-        weight += w;
-      }
-    }
-  }
-  return weight > 0.0 ? sum / weight : colourAt(s);
+vec3 plateAt(vec2 uv) {
+  return texture2D(uPlate, clamp(uv, 0.0, 1.0)).rgb;
 }
 
 void main() {
@@ -124,8 +197,7 @@ void main() {
   float zoom = 1.0 - 2.0 * max(reach / uAspect, reach);
   vec2 u = vec2(0.5) + (uv - vec2(0.5)) * zoom;
 
-  float shiftPx = length(o * uDepthSize);
-  if (shiftPx < 0.01) {
+  if (length(o * uDepthSize) < 0.01) {
     gl_FragColor = vec4(colourAt(u), 1.0);
     return;
   }
@@ -133,35 +205,36 @@ void main() {
   // A surface point s with nearness n appears at u = s + o * (n - focus). March
   // layers from near to far and take the first s whose surface reaches the
   // layer, so near content correctly covers what is behind it.
-  int steps = int(clamp(ceil(shiftPx * 2.0), 4.0, float(MAX_STEPS)));
   vec2 prevS = u - o * (1.0 - uFocus);
   float prevN = nearnessAt(prevS);
   float prevDiff = prevN - 1.0;
-  vec2 s = prevS;
   if (prevDiff >= 0.0) {
-    gl_FragColor = vec4(colourAt(s), 1.0);
+    gl_FragColor = vec4(colourAt(prevS), 1.0);
     return;
   }
+  vec2 s = prevS;
   for (int i = 1; i <= MAX_STEPS; i++) {
-    if (i > steps) {
+    if (float(i) > uSteps) {
       break;
     }
-    float h = 1.0 - float(i) / float(steps);
+    float h = 1.0 - float(i) / uSteps;
     s = u - o * (h - uFocus);
     float n = nearnessAt(s);
     float diff = n - h;
     if (diff >= 0.0) {
-      // Stepping from far onto a much nearer surface: this pixel was hidden
-      // behind that surface in the photo, so there is no real colour for it.
-      if (n - prevN > DISOCCLUSION_JUMP) {
-        vec2 away = (prevS - s) * uDepthSize;
-        vec2 behind = prevS + away / max(length(away), 1e-4) * 2.0 / uDepthSize;
-        gl_FragColor = vec4(holeColour(behind, prevN, o), 1.0);
-        return;
-      }
       // Interpolate between the last miss and this hit for a smooth surface.
       float t = prevDiff / (prevDiff - diff);
-      gl_FragColor = vec4(colourAt(mix(prevS, s, t)), 1.0);
+      vec3 surface = colourAt(mix(prevS, s, t));
+      // Stepping from far onto a much nearer surface means this pixel was
+      // hidden behind that surface in the photo. Take the plate at the spot
+      // where the far surface would be seen here. Blended, not switched, so
+      // edge pixels do not flicker between the two as the pointer moves.
+      float hole = smoothstep(0.06, 0.14, n - prevN);
+      if (hole > 0.0) {
+        vec3 behind = plateAt(u - o * (prevN - uFocus));
+        surface = mix(surface, behind, hole);
+      }
+      gl_FragColor = vec4(surface, 1.0);
       return;
     }
     prevS = s;
@@ -183,6 +256,7 @@ let material: ShaderMaterial | null = null
 let uniforms: ParallaxUniforms | null = null
 let imageTexture: Texture | null = null
 let depthTexture: Texture | null = null
+let plateTarget: WebGLRenderTarget | null = null
 let resizeObserver: ResizeObserver | null = null
 let intersectionObserver: IntersectionObserver | null = null
 let unsubscribeTilt: (() => void) | null = null
@@ -217,7 +291,7 @@ function stopFrames(): void {
 
 function tick(now: number): void {
   frame = null
-  if (!renderer || !scene || !camera || !uniforms || !imageTexture || !depthTexture) {
+  if (!renderer || !scene || !camera || !uniforms || !imageTexture || !depthTexture || !plateTarget) {
     lastTick = null
     return
   }
@@ -240,6 +314,7 @@ function tick(now: number): void {
   dirty = false
   // Screen y grows downwards; uv y grows upwards.
   uniforms.uPointer.value.set(pointer[0], -pointer[1])
+  renderer.setRenderTarget(null)
   renderer.render(scene, camera)
   if (!ready.value) {
     ready.value = true
@@ -361,6 +436,162 @@ function updateFit(): void {
   requestFrame()
 }
 
+/** Largest shift at full deflection, in depth-map texels (diagonal). */
+function maxShiftTexels(): number {
+  const height = uniforms?.uDepthSize.value.y ?? 1
+  return props.strength * height * Math.SQRT2
+}
+
+function updateSteps(): void {
+  if (uniforms) {
+    // Two layers per texel of the largest shift: as fine as the depth map.
+    uniforms.uSteps.value = Math.min(96, Math.max(8, Math.ceil(maxShiftTexels() * 2)))
+  }
+}
+
+/* ---------------- background plate ---------------- */
+
+function runPass(
+  threeModule: ThreeModule,
+  fragment: string,
+  passUniforms: Record<string, UniformValue<unknown>>,
+  output: WebGLRenderTarget,
+): void {
+  if (!renderer || !camera) {
+    return
+  }
+  const passMaterial = new threeModule.ShaderMaterial({
+    uniforms: passUniforms,
+    vertexShader,
+    fragmentShader: fragment,
+    blending: threeModule.NoBlending,
+    depthTest: false,
+    depthWrite: false,
+  })
+  const passMesh = new threeModule.Mesh(new threeModule.PlaneGeometry(2, 2), passMaterial)
+  passMesh.frustumCulled = false
+  const passScene = new threeModule.Scene()
+  passScene.add(passMesh)
+  renderer.setRenderTarget(output)
+  renderer.render(passScene, camera)
+  renderer.setRenderTarget(null)
+  passMaterial.dispose()
+  passMesh.geometry.dispose()
+}
+
+function createTarget(threeModule: ThreeModule, width: number, height: number, linear: boolean): WebGLRenderTarget {
+  const filter = linear ? threeModule.LinearFilter : threeModule.NearestFilter
+  const renderTarget = new threeModule.WebGLRenderTarget(width, height, {
+    minFilter: filter,
+    magFilter: filter,
+    format: threeModule.RGBAFormat,
+    type: threeModule.UnsignedByteType,
+    depthBuffer: false,
+    stencilBuffer: false,
+    generateMipmaps: false,
+  })
+  renderTarget.texture.colorSpace = threeModule.NoColorSpace
+  return renderTarget
+}
+
+/**
+ * Build the background plate at depth-map resolution: cut out everything that
+ * could occlude something within parallax reach, then fill the cut-outs from
+ * the surrounding background with a push-pull pyramid (coarse levels carry
+ * colour across large holes, fine levels keep detail near their edges).
+ */
+function buildPlate(threeModule: ThreeModule, image: Texture, depth: Texture): WebGLRenderTarget {
+  const depthImage = depth.image as { width: number; height: number }
+  const width = depthImage.width
+  const height = depthImage.height
+  const transient: WebGLRenderTarget[] = []
+  const radius = Math.min(64, Math.ceil(maxShiftTexels()) + 2)
+
+  const minH = createTarget(threeModule, width, height, false)
+  const minV = createTarget(threeModule, width, height, false)
+  transient.push(minH, minV)
+  runPass(
+    threeModule,
+    minFilterShader,
+    {
+      uSource: { value: depth },
+      uStep: { value: new threeModule.Vector2(1 / width, 0) },
+      uRadius: { value: radius },
+    },
+    minH,
+  )
+  runPass(
+    threeModule,
+    minFilterShader,
+    {
+      uSource: { value: minH.texture },
+      uStep: { value: new threeModule.Vector2(0, 1 / height) },
+      uRadius: { value: radius },
+    },
+    minV,
+  )
+
+  // Push: seed level 0, then halve until 1x1.
+  const pushed: WebGLRenderTarget[] = [createTarget(threeModule, width, height, false)]
+  runPass(
+    threeModule,
+    seedShader,
+    { uImage: { value: image }, uDepth: { value: depth }, uMin: { value: minV.texture } },
+    pushed[0]!,
+  )
+  while (pushed.at(-1)!.width > 1 || pushed.at(-1)!.height > 1) {
+    const child = pushed.at(-1)!
+    const parent = createTarget(
+      threeModule,
+      Math.max(1, Math.ceil(child.width / 2)),
+      Math.max(1, Math.ceil(child.height / 2)),
+      false,
+    )
+    runPass(
+      threeModule,
+      pushShader,
+      {
+        uChild: { value: child.texture },
+        uChildTexel: { value: new threeModule.Vector2(1 / child.width, 1 / child.height) },
+      },
+      parent,
+    )
+    pushed.push(parent)
+  }
+  transient.push(...pushed)
+
+  // Pull: from the top down, every level ends up opaque.
+  let coarse = pushed.at(-1)!
+  for (let level = pushed.length - 2; level >= 0; level--) {
+    const fine = pushed[level]!
+    const filled = createTarget(threeModule, fine.width, fine.height, true)
+    runPass(threeModule, pullShader, { uFine: { value: fine.texture }, uCoarse: { value: coarse.texture } }, filled)
+    if (level > 0) {
+      transient.push(filled)
+    }
+    coarse = filled
+  }
+
+  for (const renderTarget of transient) {
+    renderTarget.dispose()
+  }
+  return coarse
+}
+
+function rebuildPlate(): void {
+  const threeModule = three
+  if (!threeModule || !uniforms || !imageTexture || !depthTexture) {
+    return
+  }
+  updateSteps()
+  const next = buildPlate(threeModule, imageTexture, depthTexture)
+  plateTarget?.dispose()
+  plateTarget = next
+  uniforms.uPlate.value = next.texture
+  dirty = true
+  requestFrame()
+}
+
 /* ---------------- textures ---------------- */
 
 function loadTexture(threeModule: ThreeModule, url: string, mipmaps: boolean): Promise<Texture> {
@@ -411,6 +642,7 @@ async function loadTextures(): Promise<void> {
     uniforms.uDepth.value = depth
     const depthImage = depth.image as { width: number; height: number }
     uniforms.uDepthSize.value.set(depthImage.width, depthImage.height)
+    rebuildPlate()
     updateFit()
   } catch {
     // The plain image underneath stays visible.
@@ -445,6 +677,7 @@ function init(): boolean {
   uniforms = {
     uImage: { value: null },
     uDepth: { value: null },
+    uPlate: { value: null },
     uPointer: { value: new threeModule.Vector2(0, 0) },
     uDepthSize: { value: new threeModule.Vector2(1, 1) },
     uFitScale: { value: new threeModule.Vector2(1, 1) },
@@ -452,6 +685,7 @@ function init(): boolean {
     uStrength: { value: props.strength },
     uFocus: { value: props.focus },
     uAspect: { value: 1 },
+    uSteps: { value: 8 },
   }
   material = new threeModule.ShaderMaterial({ uniforms, vertexShader, fragmentShader, transparent: true })
   mesh = new threeModule.Mesh(new threeModule.PlaneGeometry(2, 2), material)
@@ -496,6 +730,7 @@ onBeforeUnmount(() => {
   intersectionObserver?.disconnect()
   imageTexture?.dispose()
   depthTexture?.dispose()
+  plateTarget?.dispose()
   material?.dispose()
   mesh?.geometry.dispose()
   renderer?.dispose()
@@ -513,10 +748,20 @@ watch(
 )
 
 watch(
-  () => [props.strength, props.focus],
+  () => props.strength,
   () => {
     if (uniforms) {
       uniforms.uStrength.value = props.strength
+      // The cut-out reach and march resolution both follow the strength.
+      rebuildPlate()
+    }
+  },
+)
+
+watch(
+  () => props.focus,
+  () => {
+    if (uniforms) {
       uniforms.uFocus.value = props.focus
       dirty = true
       requestFrame()
