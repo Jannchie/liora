@@ -1,3 +1,11 @@
+## v0.50.1
+
+[v0.50.0...v0.50.1](https://github.com/jannchie/liora/compare/v0.50.0...v0.50.1)
+
+### :adhesive_bandage: Fixes
+
+- **ui**: stop iOS Safari from zooming into focused text fields - By [Jianqi Pan](mailto:jannchie@gmail.com) in [b155e79](https://github.com/jannchie/liora/commit/b155e79)
+
 ## v0.50.0
 
 [v0.49.1...v0.50.0](https://github.com/jannchie/liora/compare/v0.49.1...v0.50.0)
