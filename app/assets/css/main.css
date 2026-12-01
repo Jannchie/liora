@@ -732,6 +732,19 @@ html {
   }
 }
 
+/*
+ * iOS Safari zooms the page into any text field below 16px on focus, and
+ * stays zoomed. Only iOS gets the larger size; unlayered, it wins over
+ * Tailwind's `text-sm` without !important. Pinch zoom stays available.
+ */
+@supports (-webkit-touch-callout: none) {
+  input:not([type='checkbox'], [type='radio'], [type='range'], [type='button'], [type='submit']),
+  textarea,
+  select {
+    font-size: max(16px, 1em);
+  }
+}
+
 /* Native checkboxes, radios and sliders take the ink accent. */
 input[type='checkbox'],
 input[type='radio'],
