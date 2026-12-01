@@ -1,3 +1,11 @@
+## v0.49.1
+
+[v0.49.0...v0.49.1](https://github.com/jannchie/liora/compare/v0.49.0...v0.49.1)
+
+### :adhesive_bandage: Fixes
+
+- **gallery**: fill parallax disocclusions from a push-pull background plate - By [Jianqi Pan](mailto:jannchie@gmail.com) in [6e65ae5](https://github.com/jannchie/liora/commit/6e65ae5)
+
 ## v0.49.0
 
 [v0.48.1...v0.49.0](https://github.com/jannchie/liora/compare/v0.48.1...v0.49.0)
