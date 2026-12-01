@@ -25,7 +25,8 @@
       "switchLanguage": "切换语言",
       "add": "添加",
       "retry": "重试",
-      "backToTop": "回到顶部"
+      "backToTop": "回到顶部",
+      "menu": "菜单"
     },
     "kinds": {
       "photography": "摄影",

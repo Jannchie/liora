@@ -8,6 +8,8 @@ interface DetectBrowserLanguageCookieOptions {
   cookieDomain?: string
 }
 
+withDefaults(defineProps<{ size?: 'sm' | 'md' | 'lg' }>(), { size: 'sm' })
+
 const { locale, locales, t, setLocale } = useI18n()
 const runtimeConfig = useRuntimeConfig()
 
@@ -65,7 +67,7 @@ const model = computed({
   <USelect
     v-model="model"
     :items="options"
-    size="sm"
+    :size="size"
     variant="ghost"
     class="min-w-0"
     :aria-label="t('common.actions.switchLanguage')"

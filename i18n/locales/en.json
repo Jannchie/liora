@@ -25,7 +25,8 @@
       "switchLanguage": "Switch language",
       "add": "Add",
       "retry": "Retry",
-      "backToTop": "Back to top"
+      "backToTop": "Back to top",
+      "menu": "Menu"
     },
     "kinds": {
       "photography": "Photography",

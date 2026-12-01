@@ -25,7 +25,8 @@
       "switchLanguage": "言語を切り替える",
       "add": "追加",
       "retry": "再試行",
-      "backToTop": "トップに戻る"
+      "backToTop": "トップに戻る",
+      "menu": "メニュー"
     },
     "kinds": {
       "photography": "写真",
