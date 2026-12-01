@@ -2060,6 +2060,12 @@ const overlayFitScale = computed<number>(() => Math.max(overlayZoomEpsilon, over
 
 /** True while the viewer shows beyond-frame content of an authored framing. */
 const overlayZoomedOut = computed<boolean>(() => overlayZoom.value < overlayBaseScale.value - overlayZoomEpsilon)
+// Parallax and zoom both move the picture under the pointer; while zoomed in, panning wins.
+const overlayParallaxEnabled = computed<boolean>(
+  () =>
+    resolvedSiteSettings.value?.parallaxEnabled === true &&
+    overlayZoom.value <= overlayBaseScale.value + overlayZoomEpsilon,
+)
 
 const isOverlayInteractionDisabled = computed<boolean>(() => isSmallScreen.value)
 
@@ -2839,6 +2845,7 @@ function startOverlayImageLoad(file: ResolvedFile, immediateSrc: string | null =
           :live-photo-sharing="sharingLivePhoto"
           :live-photo-preparing="preparingLivePhotoShare"
           :overlay-zoomed-out="overlayZoomedOut"
+          :parallax-enabled="overlayParallaxEnabled"
           @close="handleOverlayClose"
           @edit="handleOverlayEdit"
           @share-live-photo="handleShareLivePhoto"

@@ -66,7 +66,9 @@
       "directionDuration": "方向の再生時間",
       "depthDuration": "深度の再生時間",
       "directionMode": "方向",
-      "invert": "深度反転"
+      "invert": "深度反転",
+      "parallax": "奥行きパララックス",
+      "parallaxStrength": "パララックスの強さ"
     },
     "directionOptions": {
       "bottomUp": "下から上へ",
@@ -1005,6 +1007,12 @@
         },
         "weibo": {
           "placeholder": "https://weibo.com/username"
+        },
+        "parallax": {
+          "label": "奥行きパララックス",
+          "help": "ビューアでポインタや端末の傾きに合わせて奥行き感を出します。最新の深度マップがある作品のみ。",
+          "on": "オン",
+          "off": "オフ"
         }
       },
       "actions": {

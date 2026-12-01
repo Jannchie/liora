@@ -26,6 +26,8 @@ const depthDelay = ref(0.2)
 const depthEasePower = ref(1)
 const directionMode = ref<'bottom-up' | 'top-down' | 'left-right' | 'right-left'>('bottom-up')
 const invertDepth = ref(false)
+const parallax = ref(true)
+const parallaxStrength = ref(0.03)
 
 const isViewerReady = computed(() => viewerRef.value?.isReady ?? false)
 const isViewerLoading = computed(() => viewerRef.value?.isLoading ?? false)
@@ -186,6 +188,8 @@ watch(
           :depth-ease-power="depthEasePower"
           :direction-mode="directionMode"
           :invert-depth="invertDepth"
+          :parallax="parallax"
+          :parallax-strength="parallaxStrength"
         />
 
         <div class="grid gap-4 sm:grid-cols-3">
@@ -230,6 +234,18 @@ watch(
             <span class="font-medium text-highlighted">{{ t('demoDepth.controls.depthDuration') }}</span>
             <input v-model.number="depthDurationSeconds" type="range" min="0.5" max="4" step="0.1" class="w-full" />
             <span class="text-xs text-muted">{{ depthDurationSeconds.toFixed(1) }}s</span>
+          </label>
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <label class="flex items-center gap-2 text-sm text-muted">
+            <input v-model="parallax" type="checkbox" class="h-4 w-4" />
+            <span class="font-medium text-highlighted">{{ t('demoDepth.controls.parallax') }}</span>
+          </label>
+          <label class="space-y-2 text-sm text-muted">
+            <span class="font-medium text-highlighted">{{ t('demoDepth.controls.parallaxStrength') }}</span>
+            <input v-model.number="parallaxStrength" type="range" min="0" max="0.1" step="0.005" class="w-full" />
+            <span class="text-xs tabular-nums text-muted">{{ parallaxStrength.toFixed(3) }}</span>
           </label>
         </div>
 

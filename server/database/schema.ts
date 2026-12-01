@@ -88,6 +88,8 @@ export const siteSettings = sqliteTable('SiteSetting', {
   socialLinkedin: text('socialLinkedin').notNull().default(''),
   infoPlacement: text('infoPlacement').notNull().default('header'),
   customCss: text('customCss').notNull().default(''),
+  /** Depth parallax in the photo viewer, for photos with a current depth map. */
+  parallaxEnabled: integer('parallaxEnabled', { mode: 'boolean' }).notNull().default(false),
   updatedAt: text('updatedAt', { mode: 'text' })
     .notNull()
     .default(sql`CURRENT_TIMESTAMP`),

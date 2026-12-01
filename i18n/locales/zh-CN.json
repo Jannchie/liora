@@ -66,7 +66,9 @@
       "directionDuration": "方向动画时长",
       "depthDuration": "深度动画时长",
       "directionMode": "方向",
-      "invert": "反转深度"
+      "invert": "反转深度",
+      "parallax": "景深视差",
+      "parallaxStrength": "视差强度"
     },
     "directionOptions": {
       "bottomUp": "从下往上",
@@ -1005,6 +1007,12 @@
         },
         "weibo": {
           "placeholder": "https://weibo.com/username"
+        },
+        "parallax": {
+          "label": "景深视差",
+          "help": "在大图中随指针或手机倾斜产生立体感，仅对已生成新版深度图的作品生效。",
+          "on": "开启",
+          "off": "关闭"
         }
       },
       "actions": {

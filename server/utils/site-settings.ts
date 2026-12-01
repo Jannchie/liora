@@ -77,6 +77,7 @@ function resolveDefaultSiteSetting(): {
   social: SiteSocialLinks
   infoPlacement: SiteInfoPlacement
   customCss: string
+  parallaxEnabled: boolean
 } {
   return {
     name: FALLBACK_NAME,
@@ -85,6 +86,7 @@ function resolveDefaultSiteSetting(): {
     social: resolveDefaultSocial(),
     infoPlacement: FALLBACK_INFO_PLACEMENT,
     customCss: FALLBACK_CUSTOM_CSS,
+    parallaxEnabled: false,
   }
 }
 
@@ -107,6 +109,7 @@ function serialize(setting: SiteSettingRow): SiteSettings {
     },
     infoPlacement: normalizeInfoPlacement(setting.infoPlacement),
     customCss: normalizeCustomCss(setting.customCss),
+    parallaxEnabled: setting.parallaxEnabled,
     updatedAt: Number.isNaN(updatedAt.getTime()) ? new Date().toISOString() : updatedAt.toISOString(),
   }
 }
@@ -155,6 +158,7 @@ function validatePayload(payload: SiteSettingsPayload): SiteSettingsPayload {
     iconUrl: validateIconUrl(payload.iconUrl),
     infoPlacement: validateInfoPlacement(payload.infoPlacement),
     customCss: normalizeCustomCss(payload.customCss),
+    parallaxEnabled: payload.parallaxEnabled === true,
     social: {
       homepage: normalizeText(payload.social.homepage),
       github: normalizeText(payload.social.github),
@@ -191,6 +195,7 @@ export async function updateSiteSettings(payload: SiteSettingsPayload): Promise<
       socialLinkedin: validated.social.linkedin,
       updatedAt: timestamp,
       customCss: validated.customCss,
+      parallaxEnabled: validated.parallaxEnabled,
     })
     .onConflictDoUpdate({
       target: siteSettings.id,
@@ -210,6 +215,7 @@ export async function updateSiteSettings(payload: SiteSettingsPayload): Promise<
         socialLinkedin: validated.social.linkedin,
         updatedAt: timestamp,
         customCss: validated.customCss,
+        parallaxEnabled: validated.parallaxEnabled,
       },
     })
     .returning()
@@ -241,6 +247,7 @@ export async function updateSiteIcon(iconUrl: string): Promise<SiteSettings> {
       socialTiktok: defaults.social.tiktok,
       socialLinkedin: defaults.social.linkedin,
       customCss: defaults.customCss,
+      parallaxEnabled: defaults.parallaxEnabled,
       updatedAt: timestamp,
     })
     .onConflictDoUpdate({

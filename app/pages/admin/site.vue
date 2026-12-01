@@ -48,6 +48,7 @@ const form = reactive<SiteSettingsPayload>({
   iconUrl: '',
   infoPlacement: 'header',
   customCss: '',
+  parallaxEnabled: false,
   social: {
     homepage: '',
     github: '',
@@ -74,6 +75,7 @@ function applySettings(value: SiteSettings | null | undefined): void {
   form.iconUrl = value.iconUrl
   form.infoPlacement = value.infoPlacement ?? 'header'
   form.customCss = value.customCss ?? ''
+  form.parallaxEnabled = value.parallaxEnabled === true
   form.social.homepage = value.social.homepage
   form.social.github = value.social.github
   form.social.twitter = value.social.twitter
@@ -103,6 +105,17 @@ const resolvedIconPreview = computed(() => {
   return '/favicon.ico'
 })
 
+const parallaxOptions = computed(() => [
+  { label: t('admin.site.fields.parallax.off'), value: 'off' as const },
+  { label: t('admin.site.fields.parallax.on'), value: 'on' as const },
+])
+const parallaxSelection = computed<'on' | 'off'>({
+  get: () => (form.parallaxEnabled ? 'on' : 'off'),
+  set: value => {
+    form.parallaxEnabled = value === 'on'
+  },
+})
+
 const infoPlacementOptions = computed(() => [
   { label: t('admin.site.fields.infoPlacement.header'), value: 'header' as const },
   { label: t('admin.site.fields.infoPlacement.waterfall'), value: 'waterfall' as const },
@@ -119,6 +132,7 @@ async function handleSubmit(): Promise<void> {
         iconUrl: form.iconUrl,
         infoPlacement: form.infoPlacement,
         customCss: form.customCss,
+        parallaxEnabled: form.parallaxEnabled,
         social: { ...form.social },
       },
     })
@@ -226,6 +240,14 @@ function handleReset(): void {
             v-model="form.infoPlacement"
             class="w-full"
             :items="infoPlacementOptions"
+            :disabled="saving || loadingSettings"
+          />
+        </UFormField>
+        <UFormField :label="t('admin.site.fields.parallax.label')" :description="t('admin.site.fields.parallax.help')">
+          <USelect
+            v-model="parallaxSelection"
+            class="w-full"
+            :items="parallaxOptions"
             :disabled="saving || loadingSettings"
           />
         </UFormField>

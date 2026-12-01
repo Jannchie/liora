@@ -114,6 +114,13 @@ const props = withDefaults(
      * silently instead of replaying the blur-out/reveal transition.
      */
     sceneKey?: string | number | null
+    /**
+     * Once the reveal settles, hand the final frame to a depth-parallax layer.
+     * Needs a depth map with sharp edges (see `supportsParallax`).
+     */
+    parallax?: boolean
+    /** Maximum parallax displacement, as a fraction of the image height. */
+    parallaxStrength?: number
   }>(),
   {
     depthUrl: '',
@@ -134,6 +141,8 @@ const props = withDefaults(
     showStatusOverlay: true,
     focusBox: null,
     sceneKey: null,
+    parallax: false,
+    parallaxStrength: 0.03,
   },
 )
 
@@ -1791,6 +1800,14 @@ watch(
       class="pointer-events-none absolute inset-0 z-20 h-full w-full select-none object-contain"
       alt=""
       aria-hidden="true"
+    />
+    <DepthParallax
+      v-if="parallax && showFinalImage && hasDepth"
+      :key="depthUrl"
+      :image-url="imageUrl"
+      :depth-url="depthUrl"
+      :strength="parallaxStrength"
+      class="absolute inset-0 z-20"
     />
     <div v-if="showOverlay" class="absolute inset-0 z-30 flex items-center justify-center text-sm text-muted">
       {{ overlayText }}

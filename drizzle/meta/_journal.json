@@ -43,6 +43,13 @@
       "when": 1783996800000,
       "tag": "0005_add_file_indexes",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1798684800000,
+      "tag": "0006_add_site_parallax",
+      "breakpoints": true
     }
   ]
 }

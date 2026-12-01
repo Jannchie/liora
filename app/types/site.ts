@@ -19,6 +19,7 @@ export interface SiteSettingsPayload {
   social: SiteSocialLinks
   infoPlacement: SiteInfoPlacement
   customCss: string
+  parallaxEnabled: boolean
 }
 
 export interface SiteSettings extends SiteSettingsPayload {

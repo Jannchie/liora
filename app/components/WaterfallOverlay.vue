@@ -10,6 +10,7 @@ import type {
   ResolvedFile,
 } from '~/types/gallery'
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { supportsParallax } from '#shared/utils/depth-map'
 import WaterfallPreviewOverlay from './WaterfallPreviewOverlay.vue'
 
 const {
@@ -42,6 +43,7 @@ const {
   overlayImageReady = false,
   previewImageSrc = null,
   overlayZoomedOut = false,
+  parallaxEnabled = false,
 } = defineProps<{
   file: ResolvedFile
   overlayBackgroundStyle: Record<string, string> | null
@@ -73,6 +75,8 @@ const {
   previewImageSrc?: string | null
   /** True while the viewer is zoomed out past the framing (reveals beyond-frame content). */
   overlayZoomedOut?: boolean
+  /** Site-level parallax switch, already off while the viewer is zoomed in. */
+  parallaxEnabled?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -417,6 +421,9 @@ const depthMapUrl = computed<string>(() => {
 })
 
 const shouldAutoPlay = computed(() => overlayImageReady && !livePhotoPlaying.value)
+const showParallax = computed<boolean>(
+  () => parallaxEnabled && !livePhotoPlaying.value && supportsParallax(file.metadata),
+)
 const overlayViewerStyle = computed<Record<string, string>>(() => {
   const style: Record<string, string> = { touchAction: viewerTouchAction }
   const width = file.width
@@ -629,6 +636,7 @@ function handleFocusToggle(): void {
                 :image-url="displayImageUrl"
                 :scene-key="file.id"
                 :depth-url="depthMapUrl"
+                :parallax="showParallax"
                 :placeholder-aspect-ratio="viewerImageWidth / viewerImageHeight"
                 :image-width="viewerImageWidth"
                 :image-height="viewerImageHeight"
