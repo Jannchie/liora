@@ -1,3 +1,24 @@
+## v0.51.0
+
+[v0.50.1...v0.51.0](https://github.com/jannchie/liora/compare/v0.50.1...v0.51.0)
+
+### :sparkles: Features
+
+- **ui**: adopt layered surface design language and app-shell admin - By [Jianqi Pan](mailto:jannchie@gmail.com) in [dd0a943](https://github.com/jannchie/liora/commit/dd0a943)
+
+### :adhesive_bandage: Fixes
+
+- **i18n**: render @ in YouTube and TikTok URL placeholders - By [Jianqi Pan](mailto:jannchie@gmail.com) in [a33328f](https://github.com/jannchie/liora/commit/a33328f)
+- **icons**: crop Jannchie icon margins and use solid home beside brand logos - By [Jianqi Pan](mailto:jannchie@gmail.com) in [b9a758a](https://github.com/jannchie/liora/commit/b9a758a)
+
+### :memo: Documentation
+
+- **agents**: state maintainer ownership of design decisions - By [Jianqi Pan](mailto:jannchie@gmail.com) in [cfa4600](https://github.com/jannchie/liora/commit/cfa4600)
+
+### :package: Build
+
+- **icons**: bump Jannchie Icons to 0.21.2 and drop Tabler - By [Jianqi Pan](mailto:jannchie@gmail.com) in [16f5409](https://github.com/jannchie/liora/commit/16f5409)
+
 ## v0.50.1
 
 [v0.50.0...v0.50.1](https://github.com/jannchie/liora/compare/v0.50.0...v0.50.1)
