@@ -1,8 +1,25 @@
+import { existsSync, readdirSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import jannchieIcons from './app/assets/icons/jannchie.json'
 
 const arthashWasmPath = fileURLToPath(new URL('node_modules/arthash/wasm/pkg/arthash_wasm_bg.wasm', import.meta.url))
+
+/**
+ * Server-side depth estimation loads onnxruntime-node's native binding, which
+ * in turn dlopen()s libonnxruntime.so — invisible to the file tracer. Ship the
+ * Linux runtime libraries explicitly so the Docker image can run inference.
+ */
+function resolveOnnxRuntimeLinuxLibraries(): string[] {
+  const requireFromTransformers = createRequire(createRequire(import.meta.url).resolve('@huggingface/transformers'))
+  const root = dirname(requireFromTransformers.resolve('onnxruntime-node/package.json'))
+  return ['x64', 'arm64'].flatMap(arch => {
+    const directory = join(root, 'bin', 'napi-v6', 'linux', arch)
+    return existsSync(directory) ? readdirSync(directory).map(name => join(directory, name)) : []
+  })
+}
 
 function resolveDomains(): string[] {
   const domains = new Set<string>()
@@ -77,7 +94,7 @@ export default defineNuxtConfig({
     externals: {
       // Keep the WASM binary in the server bundle so upload-time arthash
       // generation works in production images that only ship .output.
-      traceInclude: [arthashWasmPath],
+      traceInclude: [arthashWasmPath, ...resolveOnnxRuntimeLinuxLibraries()],
     },
   },
   css: ['~/assets/css/main.css'],
@@ -276,9 +293,6 @@ export default defineNuxtConfig({
   },
   vite: {
     plugins: [tailwindcss()],
-    worker: {
-      format: 'es',
-    },
     optimizeDeps: {
       exclude: ['arthash'],
     },

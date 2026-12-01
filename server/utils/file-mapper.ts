@@ -48,6 +48,8 @@ export function ensureMetadata(
     typeof parsed.depthMapWidth === 'number' ? parsed.depthMapWidth : Number(parsed.depthMapWidth)
   const parsedDepthMapHeight =
     typeof parsed.depthMapHeight === 'number' ? parsed.depthMapHeight : Number(parsed.depthMapHeight)
+  const parsedDepthMapVersion =
+    typeof parsed.depthMapVersion === 'number' ? parsed.depthMapVersion : Number(parsed.depthMapVersion)
   const parsedShareImageUrl =
     typeof parsed.livePhotoShareImageUrl === 'string' ? parsed.livePhotoShareImageUrl : undefined
   const parsedShareVideoUrl =
@@ -148,6 +150,10 @@ export function ensureMetadata(
     depthMapUrl: parsedDepthMapUrl ?? fallbacks.depthMapUrl,
     depthMapWidth,
     depthMapHeight,
+    depthMapVersion:
+      Number.isInteger(parsedDepthMapVersion) && parsedDepthMapVersion > 0
+        ? parsedDepthMapVersion
+        : fallbacks.depthMapVersion,
     recompose,
   }
 }
@@ -233,6 +239,7 @@ export function buildMetadataFallbacks(
     depthMapUrl: undefined,
     depthMapWidth: undefined,
     depthMapHeight: undefined,
+    depthMapVersion: undefined,
     recompose: undefined,
     ...overrides,
   }

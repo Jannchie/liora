@@ -49,21 +49,22 @@ Liora Gallery is a minimal, self-hosted gallery for photography and illustration
 
 Core environment variables:
 
-| Variable               | Required    | Description                                                                                      | Example                          |
-| ---------------------- | ----------- | ------------------------------------------------------------------------------------------------ | -------------------------------- |
-| `ADMIN_USERNAME`       | Yes         | Admin login for `/admin`                                                                         | `admin`                          |
-| `ADMIN_PASSWORD`       | Yes         | Admin password                                                                                   | `change-me`                      |
-| `ADMIN_SESSION_SECRET` | Recommended | Session signing secret (falls back to password if empty)                                         | `please-change-me`               |
-| `DATABASE_URL`         | Optional    | SQLite/LibSQL connection. Default: `file:./data/data.db` locally, `file:/data/data.db` in Docker | `libsql://host/db?authToken=...` |
-| `DATABASE_AUTH_TOKEN`  | Optional    | LibSQL/Turso auth token when required                                                            | `...`                            |
-| `S3_ENDPOINT`          | Yes         | S3-compatible endpoint (no trailing slash)                                                       | `https://s3.example.com`         |
-| `S3_BUCKET`            | Yes         | Bucket name                                                                                      | `liora`                          |
-| `S3_ACCESS_KEY_ID`     | Yes         | Access key                                                                                       | `AKIA...`                        |
-| `S3_SECRET_ACCESS_KEY` | Yes         | Secret key                                                                                       | `...`                            |
-| `S3_PUBLIC_BASE_URL`   | Optional    | Public base URL/CDN prefix for serving files                                                     | `https://cdn.example.com/liora`  |
-| `SITE_URL`             | Recommended | Canonical site URL for SEO/sitemap                                                               | `https://gallery.example.com`    |
-| `SITE_INDEXABLE`       | Optional    | `true`/`false` to control robots/sitemap                                                         | `true`                           |
-| `OPENAI_API_KEY`       | Optional    | Enables AI genre classification                                                                  | `sk-...`                         |
+| Variable                | Required    | Description                                                                                      | Example                          |
+| ----------------------- | ----------- | ------------------------------------------------------------------------------------------------ | -------------------------------- |
+| `ADMIN_USERNAME`        | Yes         | Admin login for `/admin`                                                                         | `admin`                          |
+| `ADMIN_PASSWORD`        | Yes         | Admin password                                                                                   | `change-me`                      |
+| `ADMIN_SESSION_SECRET`  | Recommended | Session signing secret (falls back to password if empty)                                         | `please-change-me`               |
+| `DATABASE_URL`          | Optional    | SQLite/LibSQL connection. Default: `file:./data/data.db` locally, `file:/data/data.db` in Docker | `libsql://host/db?authToken=...` |
+| `DATABASE_AUTH_TOKEN`   | Optional    | LibSQL/Turso auth token when required                                                            | `...`                            |
+| `S3_ENDPOINT`           | Yes         | S3-compatible endpoint (no trailing slash)                                                       | `https://s3.example.com`         |
+| `S3_BUCKET`             | Yes         | Bucket name                                                                                      | `liora`                          |
+| `S3_ACCESS_KEY_ID`      | Yes         | Access key                                                                                       | `AKIA...`                        |
+| `S3_SECRET_ACCESS_KEY`  | Yes         | Secret key                                                                                       | `...`                            |
+| `S3_PUBLIC_BASE_URL`    | Optional    | Public base URL/CDN prefix for serving files                                                     | `https://cdn.example.com/liora`  |
+| `SITE_URL`              | Recommended | Canonical site URL for SEO/sitemap                                                               | `https://gallery.example.com`    |
+| `SITE_INDEXABLE`        | Optional    | `true`/`false` to control robots/sitemap                                                         | `true`                           |
+| `OPENAI_API_KEY`        | Optional    | Enables AI genre classification                                                                  | `sk-...`                         |
+| `DEPTH_MODEL_CACHE_DIR` | Optional    | Where the depth model (~100 MB, downloaded on first use) is cached. Default: `.cache/models`     | `/data/models`                   |
 
 Social links (rendered only when set): `SOCIAL_HOMEPAGE`, `SOCIAL_GITHUB`, `SOCIAL_TWITTER`, `SOCIAL_INSTAGRAM`, `SOCIAL_WEIBO`, `SOCIAL_YOUTUBE`, `SOCIAL_BILIBILI`, `SOCIAL_TIKTOK`, `SOCIAL_LINKEDIN`.
 
@@ -84,6 +85,7 @@ Social links (rendered only when set): `SOCIAL_HOMEPAGE`, `SOCIAL_GITHUB`, `SOCI
 - Utility scripts:
   - `pnpm backfill:exif`: parse EXIF and backfill metadata fields (camera, lens, exposure, capture time, etc.).
   - `pnpm backfill:thumbhash`: fetch stored images, compute thumbhash/perceptual hash/SHA-256, and store them in metadata.
+  - `pnpm backfill:depth`: generate depth maps (Depth Anything V2, on the server's CPU) for photos that have none or one from an older pipeline. New uploads get one automatically; the viewer's depth parallax is switched on under Admin → Site.
 
 ## Deployment
 

@@ -73,6 +73,8 @@ export interface FileMetadata {
   depthMapUrl?: string
   depthMapWidth?: number
   depthMapHeight?: number
+  /** Pipeline version that produced the depth map (see `#shared/utils/depth-map`); absent = 1. */
+  depthMapVersion?: number
   /** Authored display framing; distinct from the read-only Lightroom crop/perspective imports. */
   recompose?: RecomposeParams | null
 }

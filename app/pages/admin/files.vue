@@ -4,7 +4,8 @@ import type { MediaFormState } from '~/types/admin'
 import type { BatchMetadataField, FileResponse } from '~/types/file'
 import type { SeriesSummary } from '~/types/series'
 import { computed, reactive, ref, watch } from 'vue'
-import { useDepthMapUpload } from '~/composables/useDepthMapUpload'
+import { hasCurrentDepthMap } from '#shared/utils/depth-map'
+import { useDepthMapGeneration } from '~/composables/useDepthMapGeneration'
 import { useFileEditApi } from '~/composables/useFileEditApi'
 import { toIsoWithOffset } from '~/utils/datetime'
 import { readCoordinate } from '~/utils/exif-format'
@@ -19,7 +20,7 @@ definePageMeta({
 const toast = useToast()
 const image = useImage()
 const { saveFileEdit, updateFilesBatchMetadata, addFilesToSeriesBatch } = useFileEditApi()
-const { uploadDepthMap } = useDepthMapUpload()
+const { generateDepthMap: requestDepthMap } = useDepthMapGeneration()
 
 const pageTitle = computed(() => t('admin.files.seoTitle'))
 const pageDescription = computed(() => t('admin.files.seoDescription'))
@@ -308,15 +309,8 @@ watch(bulkMetadataCaptureTimeLocal, value => {
   bulkMetadataForm.captureTime = value ? toIsoWithOffset(value) : ''
 })
 
-function hasDepthMap(file: FileResponse): boolean {
-  const raw = file.metadata.depthMapUrl
-  if (typeof raw === 'string') {
-    return raw.trim().length > 0
-  }
-  return false
-}
-
-const missingDepthFiles = computed<FileResponse[]>(() => files.value.filter(file => !hasDepthMap(file)))
+// Maps from an older pipeline count as missing, so the batch action regenerates them.
+const missingDepthFiles = computed<FileResponse[]>(() => files.value.filter(file => !hasCurrentDepthMap(file.metadata)))
 const missingDepthCount = computed(() => missingDepthFiles.value.length)
 const depthBatchLabel = computed(() =>
   t('admin.files.actions.depthBatch', {
@@ -479,11 +473,7 @@ async function generateDepthMap(file: FileResponse): Promise<void> {
 
   depthProcessing[file.id] = true
   try {
-    await uploadDepthMap({
-      fileId: file.id,
-      imageUrl: file.imageUrl ?? '',
-      missingImageMessage: toastMessages.value.depthFailedFallback,
-    })
+    await requestDepthMap(file.id)
     toast.add({ title: toastMessages.value.depthSuccess, description: toastMessages.value.depthSuccessDescription })
     await refresh()
     if (editingFile.value?.id === file.id) {
@@ -524,11 +514,7 @@ async function generateMissingDepthMaps(): Promise<void> {
       }
       depthProcessing[file.id] = true
       try {
-        await uploadDepthMap({
-          fileId: file.id,
-          imageUrl: file.imageUrl ?? '',
-          missingImageMessage: toastMessages.value.depthFailedFallback,
-        })
+        await requestDepthMap(file.id)
         batchProgress.success += 1
       } catch {
         batchProgress.failed += 1

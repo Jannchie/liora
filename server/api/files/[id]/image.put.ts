@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto'
 import { basename } from 'node:path'
 import { eq } from 'drizzle-orm'
 import { createError, readMultipartFormData } from 'h3'
+import { scheduleDepthMap } from '../../../domain/files/depth'
 import { computePerceptualHash, computeSha256, generateArthash, validateImage } from '../../../domain/files/image'
 import {
   buildMetadata,
@@ -162,6 +163,11 @@ export default defineEventHandler(async (event): Promise<FileResponse> => {
     // old pixels no longer makes sense.
     orientation,
     recompose: undefined,
+    // The old depth map describes the old pixels; a new one is generated below.
+    depthMapUrl: undefined,
+    depthMapWidth: undefined,
+    depthMapHeight: undefined,
+    depthMapVersion: undefined,
     characters: charactersToSave,
     latitude: Number.isFinite(metadata.latitude ?? null) ? metadata.latitude : existingMetadata.latitude,
     longitude: Number.isFinite(metadata.longitude ?? null) ? metadata.longitude : existingMetadata.longitude,
@@ -213,5 +219,6 @@ export default defineEventHandler(async (event): Promise<FileResponse> => {
     throw createError({ statusCode: 500, statusMessage: 'Failed to update file.' })
   }
 
+  scheduleDepthMap(id, file.data, requireS3Config(useRuntimeConfig(event).storage))
   return toFileResponse(updated)
 })

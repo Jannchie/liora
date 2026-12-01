@@ -20,7 +20,7 @@ import { breakpointsTailwind, useBreakpoints } from '@vueuse/core'
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, unref, watch } from 'vue'
 import { Waterfall } from 'vue-wf'
 import { computeRecomposePlane, recomposeSourceSize } from '#shared/utils/recompose'
-import { useDepthMapUpload } from '~/composables/useDepthMapUpload'
+import { useDepthMapGeneration } from '~/composables/useDepthMapGeneration'
 import { useFileEditApi } from '~/composables/useFileEditApi'
 import { arthashReady, decodeArthashToDataUrl, ensureArthashReady } from '~/utils/arthash'
 import { escapeRegExp, resolveCameraBrand } from '~/utils/camera-brand'
@@ -65,7 +65,7 @@ const props = withDefaults(
 const { t, locale } = useI18n()
 const toast = useToast()
 const { saveFileEdit } = useFileEditApi()
-const { uploadDepthMap } = useDepthMapUpload()
+const { generateDepthMap: requestDepthMap } = useDepthMapGeneration()
 
 // Spacing follows 500px's feed: columns at least 300px wide, at most six,
 // 24px gutters (16px on phones).
@@ -1317,11 +1317,7 @@ async function generateDepthMapFromEdit(): Promise<void> {
   }
   depthProcessing[file.id] = true
   try {
-    await uploadDepthMap({
-      fileId: file.id,
-      imageUrl: file.imageUrl ?? '',
-      missingImageMessage: editToastMessages.value.depthFailedFallback,
-    })
+    await requestDepthMap(file.id)
     const updated = await $fetch<FileResponse>(`/api/files/${file.id}`)
     fileOverrides.value = { ...fileOverrides.value, [updated.id]: updated }
     editingFile.value = toResolvedFile(updated, columnWidth.value)

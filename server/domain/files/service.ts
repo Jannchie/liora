@@ -10,6 +10,7 @@ import { computeHistogram } from '../../utils/histogram'
 import { logger } from '../../utils/logger'
 import { buildPublicUrl, downloadObjectFromS3, headObjectFromS3, uploadBufferToS3 } from '../../utils/s3'
 import { setUploadStatus } from '../../utils/upload-status'
+import { scheduleDepthMap } from './depth'
 import { computePerceptualHash, computeSha256, generateArthash, validateImage } from './image'
 import {
   buildMetadata,
@@ -229,6 +230,7 @@ export async function processMultipartUpload(payload: MultipartUploadJobPayload)
     })
     const status = await runMetadataPostProcessing(fileId, image.data, metadata, uploadId)
     setUploadStatus(uploadId, status)
+    scheduleDepthMap(fileId, image.data, storageConfig)
   } catch (error) {
     setUploadStatus(uploadId, 'failed')
     logger.error('multipart upload job failed', { uploadId, originalName: image.filename, error })
@@ -280,6 +282,7 @@ export async function processDirectUpload(payload: DirectUploadJobPayload): Prom
     })
     const status = await runMetadataPostProcessing(fileId, buffer, metadata, uploadId)
     setUploadStatus(uploadId, status)
+    scheduleDepthMap(fileId, buffer, storageConfig)
   } catch (error) {
     setUploadStatus(uploadId, 'failed')
     logger.error('direct upload job failed', { uploadId, imageKey, originalName, error })
