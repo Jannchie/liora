@@ -1,3 +1,12 @@
+## v0.50.0
+
+[v0.49.1...v0.50.0](https://github.com/jannchie/liora/compare/v0.49.1...v0.50.0)
+
+### :sparkles: Features
+
+- **gallery**: add hover parallax with depth of field to waterfall cards - By [Jianqi Pan](mailto:jannchie@gmail.com) in [37090d4](https://github.com/jannchie/liora/commit/37090d4)
+- **header**: fold mobile header actions into a menu panel - By [Jianqi Pan](mailto:jannchie@gmail.com) in [548982c](https://github.com/jannchie/liora/commit/548982c)
+
 ## v0.49.1
 
 [v0.49.0...v0.49.1](https://github.com/jannchie/liora/compare/v0.49.0...v0.49.1)
