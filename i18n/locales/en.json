@@ -984,13 +984,13 @@
           "placeholder": "https://instagram.com/username"
         },
         "youtube": {
-          "placeholder": "https://youtube.com/\\u0040username"
+          "placeholder": "https://youtube.com/{'@'}username"
         },
         "bilibili": {
           "placeholder": "https://space.bilibili.com/123456"
         },
         "tiktok": {
-          "placeholder": "https://www.tiktok.com/\\u0040username"
+          "placeholder": "https://www.tiktok.com/{'@'}username"
         },
         "linkedin": {
           "placeholder": "https://www.linkedin.com/in/username"
