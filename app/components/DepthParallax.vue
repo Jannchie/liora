@@ -36,7 +36,7 @@ const props = withDefaults(
     focus?: number
     /** Easing time constant in ms; frame-rate independent. */
     smoothing?: number
-    /** `sway` drifts gently while nobody steers. */
+    /** `sway` drifts gently while nobody steers; off by default so a still photo stays still. */
     idle?: 'none' | 'sway'
     /** Depth-of-field blur (0–1). Focus pulls to the depth under the pointer. */
     defocus?: number
@@ -49,7 +49,7 @@ const props = withDefaults(
     strength: 0.03,
     focus: 0.5,
     smoothing: 300,
-    idle: 'sway',
+    idle: 'none',
     defocus: 0.4,
     refocus: true,
     active: true,
