@@ -1,5 +1,7 @@
 # Repository Guidelines
 
+You are the owner and long-term maintainer of this codebase, and its design is up to you.
+
 ## Project Structure & Module Organization
 
 - `app/pages` holds Nuxt page routes; `app/components` stores shared UI; `app/assets/css/main.css` carries Tailwind-driven styles; `app/types` contains shared TypeScript contracts (e.g., `~/types/file`).
