@@ -311,7 +311,7 @@ function handleReset(): void {
               class="w-full"
               :placeholder="t('admin.site.fields.homepage.placeholder')"
               :disabled="saving || loadingSettings"
-              icon="jannchie:home"
+              icon="jannchie-fill:home"
             />
           </UFormField>
           <UFormField label="GitHub">

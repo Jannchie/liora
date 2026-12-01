@@ -371,7 +371,7 @@ const headerSocialLinks = computed<SocialLink[]>(() => {
     }
   }
 
-  appendLink('Homepage', social?.homepage, 'jannchie:home')
+  appendLink('Homepage', social?.homepage, 'jannchie-fill:home')
   appendLink('GitHub', social?.github, 'simple-icons:github')
   appendLink('X', social?.twitter, 'simple-icons:x')
   appendLink('Instagram', social?.instagram, 'simple-icons:instagram')

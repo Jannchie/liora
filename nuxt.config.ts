@@ -3,6 +3,7 @@ import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
+import jannchieFillIcons from './app/assets/icons/jannchie-fill.json'
 import jannchieIcons from './app/assets/icons/jannchie.json'
 
 const arthashWasmPath = fileURLToPath(new URL('node_modules/arthash/wasm/pkg/arthash_wasm_bg.wasm', import.meta.url))
@@ -283,7 +284,7 @@ export default defineNuxtConfig({
   },
   icon: {
     // Subset vendored by `pnpm icons:generate`; brand logos come from simple-icons.
-    customCollections: [jannchieIcons],
+    customCollections: [jannchieIcons, jannchieFillIcons],
   },
   sentry: {
     sourceMapsUploadOptions: {

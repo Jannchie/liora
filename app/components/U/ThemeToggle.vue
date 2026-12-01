@@ -103,7 +103,7 @@ const icon = computed(() => {
       return 'jannchie:moon'
     }
     default: {
-      return 'jannchie:theme'
+      return 'jannchie:monitor'
     }
   }
 })
