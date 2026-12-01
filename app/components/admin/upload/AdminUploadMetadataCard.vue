@@ -26,11 +26,8 @@ const captureTimeLocalModel = computed<string>({
 </script>
 
 <template>
-  <div class="space-y-5">
-    <p class="label-caption flex min-h-7 items-center gap-2">
-      <Icon name="jannchie:database" class="h-3.5 w-3.5" />
-      <span>{{ t('admin.upload.sections.edit.title') }}</span>
-    </p>
+  <div class="space-y-4">
+    <h2 class="section-title min-h-8">{{ t('admin.upload.sections.edit.title') }}</h2>
     <AdminMetadataForm
       v-model:capture-time-local="captureTimeLocalModel"
       :form="formModel"

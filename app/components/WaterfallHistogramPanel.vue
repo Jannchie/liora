@@ -111,49 +111,48 @@ onBeforeUnmount(() => {
 
 <template>
   <!--
-    A section of the viewer's info column: caption, then the plot bare
-    across the column's full width as in LLR's rail (always on its dark
-    stage — the additive colours need a black ground), then the tonal
-    split as three cells sharing hairlines.
+    A section of the viewer's info column: caption, then the plot in a
+    rounded tile (always on its dark stage — the additive colours need a
+    black ground), then the tonal split as three small meters.
   -->
-  <section class="border-b border-border">
-    <p class="label-caption flex items-center gap-1.5 px-5 pb-3 pt-4 text-dimmed">
+  <section class="px-5 pb-2 pt-4">
+    <p class="label-caption flex items-center gap-1.5 pb-2.5 text-dimmed">
       <Icon name="jannchie:chart-line" class="h-3.5 w-3.5 shrink-0" />
       <span class="leading-none">{{ t('gallery.histogram.title') }}</span>
     </p>
-    <div class="relative h-20 w-full border-t border-border bg-[#0c0c0c]">
+    <div class="relative h-20 w-full overflow-hidden rounded-md bg-[#0c0c0c]">
       <canvas ref="histogramCanvasRef" class="absolute inset-0 block h-full w-full" />
       <div v-if="!histogram" class="absolute inset-0 flex items-center justify-center gap-2 text-xs text-white/60">
         <Icon name="jannchie:loader" class="h-4 w-4 animate-spin" />
         <span>{{ t('gallery.histogram.pending') }}</span>
       </div>
     </div>
-    <div v-if="histogramSummary" class="grid grid-cols-3 divide-x divide-border border-t border-border">
-      <div class="space-y-2 px-3 py-3">
+    <div v-if="histogramSummary" class="grid grid-cols-3 gap-4 pt-3">
+      <div class="space-y-1.5">
         <div class="flex items-baseline justify-between gap-2">
           <span class="label-caption-sm truncate text-dimmed">{{ t('gallery.histogram.shadows') }}</span>
           <span class="num-tabular text-xs text-highlighted">{{ histogramSummary.shadows }}%</span>
         </div>
-        <div class="h-0.5 w-full overflow-hidden rounded-[1px] bg-border-strong">
-          <div class="h-full bg-primary" :style="{ width: `${histogramSummary.shadows}%` }" />
+        <div class="h-1 w-full overflow-hidden rounded-full bg-fill-active">
+          <div class="h-full rounded-full bg-primary" :style="{ width: `${histogramSummary.shadows}%` }" />
         </div>
       </div>
-      <div class="space-y-2 px-3 py-3">
+      <div class="space-y-1.5">
         <div class="flex items-baseline justify-between gap-2">
           <span class="label-caption-sm truncate text-dimmed">{{ t('gallery.histogram.midtones') }}</span>
           <span class="num-tabular text-xs text-highlighted">{{ histogramSummary.midtones }}%</span>
         </div>
-        <div class="h-0.5 w-full overflow-hidden rounded-[1px] bg-border-strong">
-          <div class="h-full bg-primary" :style="{ width: `${histogramSummary.midtones}%` }" />
+        <div class="h-1 w-full overflow-hidden rounded-full bg-fill-active">
+          <div class="h-full rounded-full bg-primary" :style="{ width: `${histogramSummary.midtones}%` }" />
         </div>
       </div>
-      <div class="space-y-2 px-3 py-3">
+      <div class="space-y-1.5">
         <div class="flex items-baseline justify-between gap-2">
           <span class="label-caption-sm truncate text-dimmed">{{ t('gallery.histogram.highlights') }}</span>
           <span class="num-tabular text-xs text-highlighted">{{ histogramSummary.highlights }}%</span>
         </div>
-        <div class="h-0.5 w-full overflow-hidden rounded-[1px] bg-border-strong">
-          <div class="h-full bg-primary" :style="{ width: `${histogramSummary.highlights}%` }" />
+        <div class="h-1 w-full overflow-hidden rounded-full bg-fill-active">
+          <div class="h-full rounded-full bg-primary" :style="{ width: `${histogramSummary.highlights}%` }" />
         </div>
       </div>
     </div>

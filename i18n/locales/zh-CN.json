@@ -390,7 +390,6 @@
       "toastSuccess": "登录成功",
       "toastFailed": "登录失败",
       "errorFallback": "登录失败，请重试",
-      "sectionLabel": "管理后台",
       "heading": "登录",
       "usernameLabel": "用户名",
       "usernamePlaceholder": "请输入用户名",
@@ -483,10 +482,8 @@
       },
       "sections": {
         "upload": {
-          "label": "上传照片",
           "dropHint": "拖拽照片或视频到此或点击选择文件（可多选）",
           "supported": "支持 JPG/PNG 等图片，MP4/MOV 等视频",
-          "autoRouteHint": "实况照片 / 动态照片会自动识别并一并上传视频；多选时进入批量队列",
           "mode": {
             "image": "照片",
             "live": "实况照片"
@@ -502,7 +499,6 @@
         },
         "livePhoto": {
           "title": "实况视频",
-          "frameHint": "用滑块选择帧，默认最后一帧。",
           "useFrame": "使用该帧",
           "framePlaceholder": "请从视频中选择一帧"
         },
@@ -534,12 +530,10 @@
       "fields": {
         "width": {
           "label": "宽度",
-          "description": "单位：px",
           "placeholder": "800"
         },
         "height": {
           "label": "高度",
-          "description": "单位：px",
           "placeholder": "1200"
         },
         "aperture": {
@@ -632,8 +626,7 @@
         },
         "captureTime": {
           "label": "拍摄时间",
-          "placeholder": "选择拍摄时间",
-          "description": "输入本地时间，保存时自动转换为标准 ISO 时间。"
+          "placeholder": "选择拍摄时间"
         },
         "title": {
           "label": "标题（可留空）",
@@ -880,8 +873,7 @@
         "genre": {
           "label": "题材分类",
           "placeholder": "请选择题材",
-          "auto": "自动分类",
-          "autoDescription": "使用 GPT 根据当前图片生成推荐类型。"
+          "auto": "自动分类"
         }
       },
       "genreOptions": {
@@ -954,13 +946,11 @@
       "fields": {
         "name": {
           "label": "站点名称",
-          "placeholder": "例如：Liora Gallery",
-          "help": "用于信息卡和标题栏。"
+          "placeholder": "例如：Liora Gallery"
         },
         "description": {
           "label": "站点描述",
-          "placeholder": "用于首页展示的简介，可留空",
-          "help": "展示在信息卡，简短即可。"
+          "placeholder": "用于首页展示的简介，可留空"
         },
         "customCss": {
           "label": "自定义 CSS",
@@ -969,7 +959,6 @@
         },
         "infoPlacement": {
           "label": "信息展示位置",
-          "help": "选择站点标题和描述放在页头或瀑布流卡片中。",
           "header": "页头",
           "waterfall": "瀑布流卡片"
         },
@@ -1024,7 +1013,6 @@
       "seoTitle": "系列管理 | Liora",
       "seoDescription": "管理系列、封面与排序。",
       "title": "系列管理",
-      "listTitle": "全部系列",
       "count": "{count} 张",
       "deleteConfirm": "确认删除这个系列吗？",
       "create": {
@@ -1078,12 +1066,10 @@
       "seoTitle": "数据维护 | Liora",
       "seoDescription": "运行补齐任务，修复或更新已有作品的元数据。",
       "title": "数据维护",
-      "warningTitle": "注意",
       "warningDescription": "这些任务会遍历全部作品，可能耗时较长。建议在访问量低时执行。",
       "run": "运行",
       "running": "运行中…",
       "result": {
-        "none": "尚未运行",
         "generic": "共 {total} 条，更新 {updated} 条，跳过 {skipped} 条",
         "orientation": "共 {total} 条，检查 {checked} 条，更新 {updated} 条，失败 {failed} 条",
         "series": "共 {totalFiles} 个作品，新建 {createdSeries} 个系列，关联 {linkedFiles} 个作品"
@@ -1146,7 +1132,6 @@
       "seoTitle": "系列 | Liora",
       "seoDescription": "浏览所有系列。",
       "title": "系列",
-      "description": "按项目和主题浏览作品。",
       "manage": "管理系列",
       "loadFailed": "系列加载失败。",
       "empty": "暂无系列。",
@@ -1166,7 +1151,6 @@
     }
   },
   "error": {
-    "eyebrow": "错误",
     "notFound": {
       "title": "页面不存在",
       "description": "该路径下没有内容。可能是链接有误，或页面已迁移。"
@@ -1175,8 +1159,6 @@
       "title": "请求出错",
       "description": "服务器无法完成此次请求。"
     },
-    "pathLabel": "路径",
-    "statusLabel": "状态",
     "actions": {
       "home": "返回照片",
       "series": "浏览系列"

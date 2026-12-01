@@ -34,9 +34,9 @@ const defaultIcon: Record<Color, string> = {
 const iconName = computed(() => props.icon ?? defaultIcon[props.color])
 
 /*
- * Wireframe alert: a hairline frame tinted toward the status colour and
- * a thin wash behind it. The colour sits on the glyph and the title
- * only; body copy stays in the neutral ramp so it remains readable.
+ * An alert is a thin wash of the status colour, no frame. The colour sits
+ * on the glyph and the title only; body copy stays in the neutral ramp so
+ * it remains readable.
  */
 const SOLID: Record<Color, string> = {
   primary: 'bg-primary text-on-primary',
@@ -48,12 +48,12 @@ const SOLID: Record<Color, string> = {
 }
 
 const FRAME: Record<Color, string> = {
-  primary: 'border-border-strong bg-muted',
-  neutral: 'border-border-strong bg-muted',
-  error: 'border-error/35 bg-error/[0.06]',
-  warning: 'border-warning/35 bg-warning/[0.06]',
-  success: 'border-success/35 bg-success/[0.06]',
-  info: 'border-info/35 bg-info/[0.06]',
+  primary: 'bg-fill',
+  neutral: 'bg-fill',
+  error: 'bg-error-soft',
+  warning: 'bg-warning-soft',
+  success: 'bg-success-soft',
+  info: 'bg-info-soft',
 }
 
 const TINT: Record<Color, string> = {
@@ -66,21 +66,21 @@ const TINT: Record<Color, string> = {
 }
 
 const variantClass = computed(() =>
-  props.variant === 'solid' ? SOLID[props.color] : `border text-foreground ${FRAME[props.color]}`,
+  props.variant === 'solid' ? SOLID[props.color] : `text-foreground ${FRAME[props.color]}`,
 )
 const tintClass = computed(() => (props.variant === 'solid' ? '' : TINT[props.color]))
 </script>
 
 <template>
-  <div class="flex w-full items-start gap-3 rounded-lg px-3.5 py-3" :class="variantClass" role="alert">
+  <div class="flex w-full items-start gap-2.5 rounded-lg px-3.5 py-3" :class="variantClass" role="alert">
     <slot name="icon">
-      <Icon :name="iconName" class="mt-px h-[18px] w-[18px] shrink-0" :class="tintClass" />
+      <Icon :name="iconName" class="mt-0.5 h-4 w-4 shrink-0" :class="tintClass" />
     </slot>
-    <div class="min-w-0 flex-1 space-y-1">
-      <p v-if="title" class="text-[13px] font-medium" :class="tintClass">
+    <div class="min-w-0 flex-1 space-y-0.5">
+      <p v-if="title" class="text-sm font-medium" :class="tintClass">
         {{ title }}
       </p>
-      <p v-if="description" class="text-[13px] opacity-80">
+      <p v-if="description" class="text-[13px] text-muted">
         {{ description }}
       </p>
       <slot />

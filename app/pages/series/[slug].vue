@@ -195,6 +195,18 @@ const displaySeriesDescription = computed(() => {
   }
   return current.description || t('series.detail.descriptionFallback')
 })
+// The page itself shows a description only when the series has one; the
+// fallback above is for search engines.
+const visibleSeriesDescription = computed(() => {
+  const current = seriesDetail.value
+  if (!current) {
+    return ''
+  }
+  if (current.slug === '__uncategorized__') {
+    return t('series.special.uncategorizedDescription')
+  }
+  return current.description ?? ''
+})
 const pageTitle = computed(() => {
   return `${displaySeriesTitle.value} | ${t('series.detail.seoTitle')}`
 })
@@ -397,21 +409,22 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <!-- Same shell as the gallery layout: ruled chrome, full-bleed photos. -->
-  <div class="min-h-screen w-full bg-bg">
+  <!-- Same shell as the gallery layout: quiet chrome, full-bleed photos. -->
+  <div class="min-h-screen w-full bg-canvas">
     <AdminGlobalDrop :enabled="isAuthenticated" />
-    <div class="mx-auto min-h-screen w-full max-w-500 border-x border-border bg-default">
+    <div class="mx-auto min-h-screen w-full max-w-500">
       <GalleryHeaderBar
         :title="pageHeaderTitle"
         :social-links="headerSocialLinks"
         :show-header-info="showHeaderInfo"
         :is-authenticated="isAuthenticated"
       />
-      <header class="border-b border-border px-4 pb-5 pt-6 sm:px-8 sm:pt-7">
+      <header class="px-4 pb-4 pt-5 sm:px-6">
         <NuxtLink
           to="/series"
-          class="label-caption outline-none transition-colors hover:text-fg-highlighted focus-visible:text-fg-highlighted"
+          class="-ml-1 inline-flex items-center gap-0.5 text-[13px] font-medium text-dimmed outline-none transition-colors hover:text-fg-highlighted focus-visible:text-fg-highlighted"
         >
+          <Icon name="jannchie:chevron-left" class="h-4 w-4" />
           {{ t('series.list.title') }}
         </NuxtLink>
         <template v-if="showSeriesHeaderSkeleton">
@@ -423,7 +436,7 @@ onBeforeUnmount(() => {
         </template>
         <template v-else>
           <h1
-            class="mt-2 flex items-baseline gap-2.5 text-xl font-semibold leading-[1.3] tracking-[-0.01em] text-highlighted"
+            class="mt-1.5 flex items-baseline gap-2.5 text-lg font-medium leading-[1.3] tracking-[-0.012em] text-highlighted"
           >
             {{ displaySeriesTitle }}
             <small
@@ -432,13 +445,13 @@ onBeforeUnmount(() => {
               >{{ seriesDetail?.fileCount ?? files.length }}</small
             >
           </h1>
-          <p class="mt-1.5 max-w-2xl text-[13px] leading-relaxed text-dimmed">
-            {{ displaySeriesDescription }}
+          <p v-if="visibleSeriesDescription" class="mt-1 max-w-2xl text-sm leading-relaxed text-dimmed">
+            {{ visibleSeriesDescription }}
           </p>
         </template>
       </header>
 
-      <div v-if="error" class="wire-band">
+      <div v-if="error" class="px-4 py-4 sm:px-6">
         <UAlert color="error" variant="soft" :title="t('series.detail.loadFailed')" :description="error.message" />
       </div>
 

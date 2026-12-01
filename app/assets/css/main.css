@@ -33,26 +33,36 @@
 }
 
 /*
- * Design tokens — the Jannchie Icons wireframe language.
+ * Design tokens — a quiet tool around the photographs.
  *
  * Why: the chrome steps back so the photographs carry all the colour.
- *   1. CONTENT (photos) — full-bleed plates with square corners. Images
- *      never get rounded or decorated.
- *   2. CHROME (headers, panels, admin) — a wireframe: one 1px hairline
- *      wherever structure needs a boundary, shared edges instead of
- *      stacked boxes, gentle 4/6/8px corners, no resting shadows.
+ *   1. CONTENT (photos) — full-bleed plates with square corners. The
+ *      waterfall never rounds or decorates an image.
+ *   2. CHROME (headers, panels, admin) — stepped neutral surfaces and
+ *      filled controls. Hierarchy comes from weight, colour and spacing
+ *      rather than size. Controls have no outline; they are told apart by
+ *      their fill. Lines only separate structure.
  *
- * Near-monochrome: the accent *is* the ink. Selection is a faint wash of
- * the ink plus an inset hairline, never a brand colour. Status colours
- * appear only on text and thin fills.
+ * Surfaces  bg (app base: admin sidebar, login ground) < default (the page
+ *           panel) < muted (cards, wells) < elevated < accented; `pop` for
+ *           floating layers; `canvas` under the public gallery.
+ * Fills     what a control is painted with: fill < fill-hover < fill-active.
+ *           They are translucent washes of the ink, so the same control
+ *           reads correctly on any surface — page, panel, card, popover.
+ * Lines     border (structure) < border-strong (floating layers).
+ * Text      fg / toned / muted / dimmed / subtle.
+ * Accent    the ink itself. Anything filled with it takes `on-primary`.
+ * Shape     6 / 8 / 12px: small parts, controls, containers.
+ * Motion    120 / 160ms, no bounce, nothing lifts.
  *
- * Typography: Inter for UI, labels and data — small uppercase tracked
- * captions are the system's signature. Changing numbers (counts, sizes,
- * percentages, dates) stay in Inter with tabular figures (`.num-tabular`)
- * so their width holds steady. Berkeley Mono is reserved for text that
- * must align per character: code, CSS, IDs, file names, paths, slugs.
+ * Typography: Inter for UI, labels and data. Interface text is 14px,
+ * secondary 13px, annotations 12px; titles are medium weight, never large.
+ * Changing numbers stay in Inter with tabular figures (`.num-tabular`).
+ * Berkeley Mono is reserved for text that must align per character: code,
+ * CSS, IDs, file names, paths, slugs.
  *
- * Elevation is reserved for overlays (modal, dropdown, toast).
+ * Elevation is reserved for overlays (modal, dropdown, toast), and even
+ * there it is mostly the lighter fill and a line that do the work.
  */
 
 @theme {
@@ -70,92 +80,94 @@
   --font-serif: var(--font-title-latin);
 
   /* ---------- radius ----------
-     Controls (button / input / select / chip) use sm/md; containers
-     (card / modal / panel / dropdown) use md/lg. Photo plates opt out
-     with explicit `rounded-none` — images stay square. */
+     Small parts (tags, thumbnails, key caps) use sm; controls (button /
+     input / select / nav row) use md; containers (card / modal / panel /
+     dropdown) use lg. Photo plates opt out with explicit `rounded-none`. */
   --radius-xs: 4px;
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
-  --radius-xl: 8px;
-  --radius-2xl: 10px;
-  --radius-3xl: 12px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 12px;
+  --radius-2xl: 14px;
+  --radius-3xl: 16px;
   --radius-full: 9999px;
 
   /* ---------- motion ---------- */
-  --transition-fast: 100ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  --transition-base: 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  --transition-slow: 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  --ease-out-quint: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --transition-fast: 120ms cubic-bezier(0.2, 0, 0, 1);
+  --transition-base: 160ms cubic-bezier(0.2, 0, 0, 1);
+  --transition-slow: 220ms cubic-bezier(0.2, 0, 0, 1);
+  --ease-out-quint: cubic-bezier(0.2, 0, 0, 1);
 
   /* ---------- shadow ----------
-     Resting surfaces carry none: a hairline does the separating. Only
-     floating surfaces (dropdown, toast, modal) lift off the page. */
+     Resting surfaces carry none. Floating surfaces (dropdown, toast,
+     modal) get one soft shadow in light mode, where a lighter fill is not
+     available to set them apart. */
   --shadow-xs: none;
   --shadow-sm: none;
-  --shadow-md: 0 12px 32px rgb(0 0 0 / 0.12);
-  --shadow-lg: 0 16px 48px rgb(0 0 0 / 0.16);
+  --shadow-md: 0 1px 2px rgb(0 0 0 / 0.04), 0 10px 28px -10px rgb(0 0 0 / 0.16);
+  --shadow-lg: 0 1px 2px rgb(0 0 0 / 0.04), 0 16px 40px -12px rgb(0 0 0 / 0.2);
   --shadow-card: none;
   --shadow-xs-up: none;
-  --shadow-overlay: 0 16px 48px rgb(0 0 0 / 0.18);
+  --shadow-overlay: 0 1px 2px rgb(0 0 0 / 0.04), 0 20px 48px -16px rgb(0 0 0 / 0.24);
 
   /* ---------- semantic palette — LIGHT defaults ---------- */
 
   /* Ink primary — the accent is the text colour itself. Hover / active
      lift toward grey for press feedback. `soft` is the selection wash. */
-  --color-primary: #0e0e11;
-  --color-primary-hover: #2a2a31;
-  --color-primary-active: #3a3b43;
+  --color-primary: #18181b;
+  --color-primary-hover: #2e2e33;
+  --color-primary-active: #3f3f46;
   --color-primary-soft: color-mix(in srgb, var(--color-primary) 9%, transparent);
   --color-primary-soft-hover: color-mix(in srgb, var(--color-primary) 14%, transparent);
   --color-primary-softer: color-mix(in srgb, var(--color-primary) 5%, transparent);
   --color-primary-border: var(--color-border-strong);
   --color-on-primary: #ffffff;
 
-  /* Neutral surfaces: page ground, surface, sunken; then two hover fills. */
-  --color-bg: #fbfbfc;
+  /* Surfaces, each one step away from the last. */
+  --color-bg: #f4f4f5;
   --color-default: #ffffff;
   --color-muted: #f3f3f5;
-  --color-elevated: #ececef;
-  --color-accented: #e0e0e5;
+  --color-elevated: #e9e9ec;
+  --color-accented: #dcdce1;
+  /* Menus, dialogs, toasts. */
+  --color-pop: #ffffff;
+  /* The ground under the public gallery's photographs. */
+  --color-canvas: #ffffff;
 
-  /* Hairlines: `border` is the structural line, `strong` outlines
-     controls and pressed states. */
-  --color-border: #e6e6ea;
-  --color-border-muted: #ededf0;
-  --color-border-strong: #d4d4da;
+  /* Lines: structure only, never around a control. */
+  --color-border: #e8e8eb;
+  --color-border-muted: #efeff1;
+  --color-border-strong: #dadadf;
 
-  /* Chrome surfaces. In the wireframe the admin ground and its panels
-     are the same surface — hairlines, not fills, do the grouping;
-     `sunken` is the one step down for wells and tracks. */
-  --color-chrome: #ffffff;
+  /* Chrome surfaces: the app base, a panel on it, and a well in a panel. */
+  --color-chrome: #f4f4f5;
   --color-panel: #ffffff;
   --color-sunken: #f3f3f5;
 
-  /* Text ramp, tuned against --color-bg. Contrast is a constraint, not a
-     style knob: `muted` and `dimmed` clear AA (4.5:1) at any size; `subtle`
-     only clears AA-large (3:1), so it is for ≥18px or non-essential text.
-     Do not fade these with an alpha suffix — /80 drops `muted` to 3.94:1. */
-  --color-fg: #0e0e11;
+  /* Text ramp, tuned against --color-default. Contrast is a constraint,
+     not a style knob: `muted` and `dimmed` clear AA (4.5:1) at any size;
+     `subtle` only clears AA-large (3:1), so it is for ≥18px or
+     non-essential text. Do not fade these with an alpha suffix. */
+  --color-fg: #18181b;
   --color-fg-highlighted: #0e0e11;
-  --color-fg-toned: #2b2c33;
-  --color-fg-muted: #4a4b53;
-  --color-fg-dimmed: #6e6f78;
-  --color-fg-subtle: #8b8c95;
+  --color-fg-toned: #2e2e33;
+  --color-fg-muted: #4b4b53;
+  --color-fg-dimmed: #6c6c75;
+  --color-fg-subtle: #8c8c95;
 
   /* status */
-  --color-error: #b91c1c;
-  --color-error-soft: color-mix(in srgb, var(--color-error) 12%, transparent);
-  --color-error-soft-hover: color-mix(in srgb, var(--color-error) 20%, transparent);
+  --color-error: #c4302b;
+  --color-error-soft: color-mix(in srgb, var(--color-error) 10%, transparent);
+  --color-error-soft-hover: color-mix(in srgb, var(--color-error) 17%, transparent);
   --color-warning: #b45309;
-  --color-warning-soft: color-mix(in srgb, var(--color-warning) 14%, transparent);
-  --color-warning-soft-hover: color-mix(in srgb, var(--color-warning) 22%, transparent);
-  --color-success: #047857;
-  --color-success-soft: color-mix(in srgb, var(--color-success) 12%, transparent);
-  --color-success-soft-hover: color-mix(in srgb, var(--color-success) 20%, transparent);
-  --color-info: #0284c7;
-  --color-info-soft: color-mix(in srgb, var(--color-info) 12%, transparent);
-  --color-info-soft-hover: color-mix(in srgb, var(--color-info) 20%, transparent);
+  --color-warning-soft: color-mix(in srgb, var(--color-warning) 12%, transparent);
+  --color-warning-soft-hover: color-mix(in srgb, var(--color-warning) 19%, transparent);
+  --color-success: #0f7b56;
+  --color-success-soft: color-mix(in srgb, var(--color-success) 11%, transparent);
+  --color-success-soft-hover: color-mix(in srgb, var(--color-success) 18%, transparent);
+  --color-info: #1d6fd1;
+  --color-info-soft: color-mix(in srgb, var(--color-info) 10%, transparent);
+  --color-info-soft-hover: color-mix(in srgb, var(--color-info) 17%, transparent);
 
   /* Photographic annotation — the AF point the camera reported, drawn on top
      of the image. Not a status: nothing succeeded. Held apart from the status
@@ -165,21 +177,31 @@
   --color-focus-point: #22c55e;
   --color-focus-point-soft: color-mix(in srgb, var(--color-focus-point) 10%, transparent);
 
-  --ring-focus: 0 0 0 2px color-mix(in srgb, var(--color-primary) 22%, transparent);
+  /* Keyboard focus on a button, link or row; fields use the softer ring. */
+  --ring-focus: 0 0 0 2px color-mix(in srgb, var(--color-primary) 45%, transparent);
+  --ring-field: 0 0 0 2px color-mix(in srgb, var(--color-primary) 16%, transparent);
   --ring-focus-error: 0 0 0 2px color-mix(in srgb, var(--color-error) 40%, transparent);
 
-  /* ---------- interaction overlays ----------
-     Hover and press feedback is a translucent *neutral* wash, never a
-     fixed grey. A fixed grey only works on one background: `bg-muted`
-     under a control reads as a lift on the page ground and as a hole on
-     a panel, because the panel is lighter than the grey. An overlay is
-     relative to whatever it sits on — always one notch darker in light
-     mode, one notch lighter in dark — so the same control behaves the
-     same on the page, on a panel and inside a sunken well. Named in the
-     `--color-*` namespace so Tailwind derives `bg-overlay-hover` /
-     `bg-overlay-active` from it, variants included. */
-  --color-overlay-hover: rgb(14 14 17 / 0.045);
-  --color-overlay-active: rgb(14 14 17 / 0.08);
+  /* ---------- fills ----------
+     The paint of a control, as a translucent *neutral* wash rather than a
+     fixed grey. A fixed grey only works on one background: it reads as a
+     lift on the page and as a hole on a card. A wash is relative to
+     whatever it sits on — always one notch darker in light mode, one notch
+     lighter in dark — so the same control behaves the same on the page, on
+     a panel and inside a popover.
+       fill         a control at rest: secondary button, field, the well of
+                    a segmented control, a tag.
+       fill-hover   one step up: a filled control under the pointer, and
+                    the hover of a quiet one (ghost button, row, nav item).
+       fill-active  two steps up: pressed, chosen, selected.
+     `overlay-hover` / `overlay-active` are the older names of the quiet
+     control's hover and press; they stay as aliases. */
+  --color-fill: rgb(24 24 27 / 0.05);
+  --color-fill-hover: rgb(24 24 27 / 0.08);
+  --color-fill-active: rgb(24 24 27 / 0.12);
+  --color-overlay-hover: rgb(24 24 27 / 0.06);
+  --color-overlay-active: rgb(24 24 27 / 0.1);
+  --color-scrim: rgb(0 0 0 / 0.32);
 
   /* ---------- z scale ---------- */
   --z-base: 1;
@@ -189,64 +211,72 @@
 }
 
 /*
- * Dark palette — the same wireframe inverted: ink becomes near-white,
- * hairlines sit a couple of notches above the ground.
+ * Dark palette — cool neutral greys, each surface one step lighter than
+ * the one under it. Nothing is pure black or pure white.
  */
 .dark {
-  --color-primary: #f2f2f4;
-  --color-primary-hover: #d4d4da;
-  --color-primary-active: #c2c3ca;
+  --color-primary: #ededf0;
+  --color-primary-hover: #d6d6db;
+  --color-primary-active: #c4c4ca;
   --color-primary-soft: color-mix(in srgb, var(--color-primary) 10%, transparent);
   --color-primary-soft-hover: color-mix(in srgb, var(--color-primary) 16%, transparent);
   --color-primary-softer: color-mix(in srgb, var(--color-primary) 6%, transparent);
   --color-primary-border: var(--color-border-strong);
-  --color-on-primary: #09090b;
+  --color-on-primary: #1b1b1e;
 
-  --color-bg: #09090b;
-  --color-default: #0e0e11;
-  --color-muted: #141418;
-  --color-elevated: #1a1a1f;
-  --color-accented: #232329;
+  --color-bg: #141416;
+  --color-default: #1b1b1e;
+  --color-muted: #242428;
+  --color-elevated: #2c2c31;
+  --color-accented: #35353b;
+  --color-pop: #28282d;
+  --color-canvas: #141416;
 
-  --color-border: #1d1d22;
-  --color-border-muted: #18181c;
-  --color-border-strong: #2a2a31;
+  --color-border: #29292e;
+  --color-border-muted: #222226;
+  --color-border-strong: #38383f;
 
-  --color-chrome: #0e0e11;
-  --color-panel: #0e0e11;
-  --color-sunken: #141418;
+  --color-chrome: #141416;
+  --color-panel: #1b1b1e;
+  --color-sunken: #242428;
 
-  --color-fg: #f2f2f4;
-  --color-fg-highlighted: #ffffff;
-  --color-fg-toned: #dcdce0;
-  --color-fg-muted: #c2c3ca;
-  --color-fg-dimmed: #9a9ba4;
-  --color-fg-subtle: #6e6f78;
+  --color-fg: #ededf0;
+  --color-fg-highlighted: #f6f6f8;
+  --color-fg-toned: #d4d4d9;
+  --color-fg-muted: #b4b4bc;
+  --color-fg-dimmed: #9898a1;
+  --color-fg-subtle: #74747e;
 
-  --color-error: #ef4444;
-  --color-error-soft: color-mix(in srgb, var(--color-error) 18%, transparent);
-  --color-error-soft-hover: color-mix(in srgb, var(--color-error) 28%, transparent);
-  --color-warning: #f59e0b;
-  --color-warning-soft: color-mix(in srgb, var(--color-warning) 18%, transparent);
-  --color-warning-soft-hover: color-mix(in srgb, var(--color-warning) 28%, transparent);
-  --color-success: #10b981;
-  --color-success-soft: color-mix(in srgb, var(--color-success) 16%, transparent);
-  --color-success-soft-hover: color-mix(in srgb, var(--color-success) 26%, transparent);
-  --color-info: #38bdf8;
-  --color-info-soft: color-mix(in srgb, var(--color-info) 16%, transparent);
-  --color-info-soft-hover: color-mix(in srgb, var(--color-info) 26%, transparent);
+  --color-error: #f0645a;
+  --color-error-soft: color-mix(in srgb, var(--color-error) 13%, transparent);
+  --color-error-soft-hover: color-mix(in srgb, var(--color-error) 21%, transparent);
+  --color-warning: #e8b04b;
+  --color-warning-soft: color-mix(in srgb, var(--color-warning) 13%, transparent);
+  --color-warning-soft-hover: color-mix(in srgb, var(--color-warning) 21%, transparent);
+  --color-success: #4cc38a;
+  --color-success-soft: color-mix(in srgb, var(--color-success) 13%, transparent);
+  --color-success-soft-hover: color-mix(in srgb, var(--color-success) 21%, transparent);
+  --color-info: #6aa6f8;
+  --color-info-soft: color-mix(in srgb, var(--color-info) 13%, transparent);
+  --color-info-soft-hover: color-mix(in srgb, var(--color-info) 21%, transparent);
 
-  --shadow-md: 0 12px 32px rgb(0 0 0 / 0.5);
-  --shadow-lg: 0 16px 48px rgb(0 0 0 / 0.6);
-  --shadow-overlay: 0 16px 48px rgb(0 0 0 / 0.6);
+  /* Flat: a floating layer stands apart by its lighter fill and its line. */
+  --shadow-md: 0 12px 32px -12px rgb(0 0 0 / 0.5);
+  --shadow-lg: 0 16px 40px -12px rgb(0 0 0 / 0.55);
+  --shadow-overlay: 0 20px 48px -16px rgb(0 0 0 / 0.6);
 
-  --ring-focus: 0 0 0 2px color-mix(in srgb, var(--color-primary) 30%, transparent);
+  --ring-focus: 0 0 0 2px color-mix(in srgb, var(--color-primary) 55%, transparent);
+  --ring-field: 0 0 0 2px color-mix(in srgb, var(--color-primary) 18%, transparent);
   --ring-focus-error: 0 0 0 2px color-mix(in srgb, var(--color-error) 50%, transparent);
 
   /* Lighten rather than darken, and carry a little more weight — on a
      dark ground an equally-subtle wash disappears. */
-  --color-overlay-hover: rgb(255 255 255 / 0.05);
-  --color-overlay-active: rgb(255 255 255 / 0.09);
+  --color-fill: rgb(255 255 255 / 0.055);
+  --color-fill-hover: rgb(255 255 255 / 0.09);
+  --color-fill-active: rgb(255 255 255 / 0.13);
+  --color-overlay-hover: rgb(255 255 255 / 0.07);
+  --color-overlay-active: rgb(255 255 255 / 0.11);
+  --color-scrim: rgb(0 0 0 / 0.5);
 }
 
 /*
@@ -258,6 +288,12 @@
  * `.font-sans` utility overrides further down.
  */
 :root {
+  /* Layout: the gutter of a page inside the admin panel, the reading width
+     of a form-like page, and the sidebar. */
+  --page-pad: 1rem;
+  --page-narrow: 45rem;
+  --sidebar-w: 14.5rem;
+
   --stack-mono:
     'Berkeley Mono', 'JetBrains Mono', ui-monospace, 'SFMono-Regular', 'Menlo', 'Consolas', 'HarmonyOS Sans SC',
     'PingFang SC', 'Microsoft YaHei UI', 'Noto Sans SC', 'HarmonyOS Sans JP', 'Hiragino Sans', 'Yu Gothic UI',
@@ -265,6 +301,12 @@
   --stack-sans:
     'Inter', system-ui, -apple-system, 'Segoe UI', 'HarmonyOS Sans SC', 'PingFang SC', 'Microsoft YaHei UI',
     'Noto Sans SC', 'HarmonyOS Sans JP', 'Hiragino Sans', 'Yu Gothic UI', 'Noto Sans JP', sans-serif;
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --page-pad: 1.5rem;
+  }
 }
 
 html.disable-transitions,
@@ -424,24 +466,21 @@ html.disable-transitions *::after {
 
   /* ---------- chrome primitives ---------- */
 
-  /* Caption label — the wireframe's signature: small uppercase sans,
-     tracked out, muted. Eyebrows, section labels, metadata keys. */
+  /* Quiet label over a group: section captions, metadata keys, column
+     heads. Sentence case and medium weight — never uppercase, never
+     tracked out. */
   .label-caption {
     font-family: var(--stack-sans);
-    font-size: 11.5px;
+    font-size: 12px;
     line-height: 1.4;
-    font-weight: 400;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font-weight: 500;
     color: var(--color-fg-dimmed);
   }
   .label-caption-sm {
     font-family: var(--stack-sans);
-    font-size: 10.5px;
+    font-size: 11px;
     line-height: 1.4;
-    font-weight: 400;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font-weight: 500;
     color: var(--color-fg-dimmed);
   }
   /* An icon leading a caption: CJK labels fall back to a font whose ink
@@ -452,9 +491,9 @@ html.disable-transitions *::after {
     flex-shrink: 0;
     translate: 0 -1px;
   }
+  /* Counts, sizes, durations, dates: body font, fixed-width digits. */
   .num-tabular {
     font-variant-numeric: tabular-nums;
-    font-feature-settings: 'tnum' 1;
   }
 
   /* Tailwind v4 generates `.font-mono` / `.font-sans` from the @theme
@@ -463,152 +502,107 @@ html.disable-transitions *::after {
      stack including system fonts. */
   .font-mono {
     font-family: var(--stack-mono);
+    letter-spacing: 0;
   }
   .font-sans {
     font-family: var(--stack-sans);
   }
 
-  /* Card surface — a hairline frame on the surface fill. No shadow:
-     the line alone separates it from the page. */
+  /* Card — a filled box for the few things that need one. No line, no
+     shadow: the fill alone sets it apart from the page. */
   .surface-card {
-    background-color: var(--color-panel);
-    border: 1px solid var(--color-border);
+    background-color: var(--color-fill);
     border-radius: var(--radius-lg);
   }
 
-  /* Sunken surface — a well (stat tile, inline list, read-only readout,
-     segmented-control track). One fill step down, no line. */
+  /* A well inside a card or a page (stat tile, inline list, read-only
+     readout). Same paint as a control at rest. */
   .surface-sunken {
-    background-color: var(--color-sunken);
+    background-color: var(--color-fill);
     border-radius: var(--radius-md);
   }
 
-  /* The pressed / selected item in a segmented control or list: sunken
-     fill plus an inset strong hairline — the icons site's
-     `[aria-pressed='true']` state. */
+  /* The chosen item of a segmented control, pager or list: a filled,
+     rounded block. Nothing is marked as selected by a line. */
   .chip-raised {
-    background-color: var(--color-muted);
+    background-color: var(--color-fill-active);
     color: var(--color-fg-highlighted);
-    box-shadow: inset 0 0 0 1px var(--color-border-strong);
   }
 
-  /* Wireframe shell — the centred column with a hairline down each side
-     that every page sits in. */
-  .wire-shell {
-    width: 100%;
-    max-width: 1680px;
-    min-height: 100vh;
-    margin-inline: auto;
-    border-inline: 1px solid var(--color-border);
-    background-color: var(--color-default);
-  }
-
-  /* Content band — a full-width strip of the shell, closed by a hairline
-     underneath. Admin pages are a stack of these instead of floating
-     cards, so every rule runs edge to edge and meets the shell's sides. */
-  .wire-band {
-    padding: 24px 16px;
-    border-bottom: 1px solid var(--color-border);
-  }
-  @media (min-width: 640px) {
-    .wire-band {
-      padding: 28px 32px;
-    }
-  }
-
-  /* Frosted sticky bar behind every page header. */
-  .wire-bar {
-    background-color: color-mix(in srgb, var(--color-default) 85%, transparent);
-    backdrop-filter: blur(14px) saturate(1.4);
-    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  /* Frosted bar behind a sticky header that floats over photographs. */
+  .bar-frosted {
+    background-color: color-mix(in srgb, var(--bar-ground, var(--color-default)) 82%, transparent);
+    backdrop-filter: blur(16px) saturate(1.4);
+    -webkit-backdrop-filter: blur(16px) saturate(1.4);
   }
 
   /* ---------- form fields ----------
      One shell for every text-like control (Input, Textarea, Select,
-     InputMenu) so they read as one family. At rest a field is a soft
-     well — a translucent neutral fill with no visible line, so a form
-     reads as quiet grey slots instead of a grid of boxes. Hover deepens
-     the fill; focus (or an open menu) lifts it onto the surface with an
-     ink hairline and the focus ring. Built on the overlay tokens, so the
-     same field works on the page, on a panel and inside a sunken well.
-     State comes from data attributes, not modifier classes, so callers'
-     own classes never fight the state rules. */
+     InputMenu) so they read as one family. A field is a filled slot with
+     no outline: hover deepens the fill, focus (or an open menu) adds a
+     soft ring. Built on the fill tokens, so the same field works on the
+     page, on a card and inside a popover. State comes from data
+     attributes, not modifier classes, so callers' own classes never fight
+     the state rules. */
   .field-shell {
     position: relative;
-    border: 1px solid transparent;
     border-radius: var(--radius-md);
-    background-color: var(--color-overlay-hover);
+    background-color: var(--color-fill);
     color: var(--color-fg);
     transition:
-      background-color 150ms ease-out,
-      border-color 150ms ease-out,
-      box-shadow 150ms ease-out;
+      background-color 120ms cubic-bezier(0.2, 0, 0, 1),
+      box-shadow 120ms cubic-bezier(0.2, 0, 0, 1);
   }
   .field-shell:hover {
-    background-color: var(--color-overlay-active);
+    background-color: var(--color-fill-hover);
   }
   .field-shell:focus-within,
   .field-shell[data-open] {
-    background-color: var(--color-default);
-    border-color: var(--color-primary);
-    box-shadow: var(--ring-focus);
-  }
-  .field-shell[data-variant='outline'] {
-    background-color: transparent;
-    border-color: var(--color-border-strong);
-  }
-  .field-shell[data-variant='outline']:hover {
-    border-color: var(--color-fg-subtle);
-  }
-  .field-shell[data-variant='outline']:focus-within,
-  .field-shell[data-variant='outline'][data-open] {
-    border-color: var(--color-primary);
+    background-color: var(--color-fill);
+    box-shadow: var(--ring-field);
   }
   /* Ghost: chrome-level controls (header language switch). Invisible at
      rest, the same hover wash as a ghost button. */
   .field-shell[data-variant='ghost'] {
     background-color: transparent;
   }
-  .field-shell[data-variant='ghost']:hover {
-    background-color: var(--color-overlay-hover);
+  .field-shell[data-variant='ghost']:hover,
+  .field-shell[data-variant='ghost'][data-open] {
+    background-color: var(--color-fill-hover);
+    box-shadow: none;
   }
   .field-shell[data-invalid] {
-    background-color: color-mix(in srgb, var(--color-error) 6%, transparent);
-    border-color: color-mix(in srgb, var(--color-error) 55%, transparent);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-error) 45%, transparent);
   }
   .field-shell[data-invalid]:focus-within,
   .field-shell[data-invalid][data-open] {
-    background-color: var(--color-default);
-    border-color: var(--color-error);
     box-shadow: var(--ring-focus-error);
   }
   .field-shell[data-disabled] {
-    opacity: 0.55;
+    opacity: 0.5;
     cursor: not-allowed;
   }
   .field-shell[data-disabled]:hover {
-    background-color: var(--color-overlay-hover);
+    background-color: var(--color-fill);
   }
-  .field-shell[data-readonly] {
+  /* Read-only: a value to look at, not a slot to fill. */
+  .field-shell[data-readonly],
+  .field-shell[data-readonly]:hover {
     background-color: transparent;
-    border-color: var(--color-border);
-    box-shadow: none;
+    box-shadow: inset 0 0 0 1px var(--color-border);
   }
   .field-shell ::placeholder {
     color: var(--color-fg-subtle);
     opacity: 1;
   }
 
-  /* Floating list under a Select / InputMenu: the panel surface, a
-     hairline, and the one soft shadow the UI allows — it is the only
-     thing that genuinely floats over content. */
+  /* Floating surface: the list under a Select / InputMenu, menus. The
+     pop fill, a line one step stronger than structure, one soft shadow. */
   .field-popover {
-    background-color: var(--color-panel);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    box-shadow:
-      0 1px 2px rgb(0 0 0 / 0.04),
-      0 12px 32px -12px rgb(0 0 0 / 0.22);
+    background-color: var(--color-pop);
+    border: 1px solid var(--color-border-strong);
+    border-radius: 10px;
+    box-shadow: var(--shadow-md);
   }
   .field-option {
     display: flex;
@@ -616,19 +610,20 @@ html.disable-transitions *::after {
     min-height: 32px;
     align-items: center;
     gap: 8px;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     padding: 6px 8px;
     text-align: left;
-    font-size: 13px;
+    font-size: 14px;
+    line-height: 1.4;
     color: var(--color-fg-muted);
     outline: none;
     transition:
-      background-color 100ms ease-out,
-      color 100ms ease-out;
+      background-color 120ms cubic-bezier(0.2, 0, 0, 1),
+      color 120ms cubic-bezier(0.2, 0, 0, 1);
   }
   .field-option:hover,
   .field-option[data-active] {
-    background-color: var(--color-overlay-hover);
+    background-color: var(--color-fill-hover);
     color: var(--color-fg-highlighted);
   }
   .field-option[aria-selected='true'] {
@@ -652,7 +647,7 @@ html.disable-transitions *::after {
     min-width: 0;
     align-items: center;
     gap: 0.375rem;
-    font-size: 12px;
+    font-size: 13px;
     line-height: 1.25rem;
     color: var(--color-fg-dimmed);
   }
@@ -667,20 +662,70 @@ html.disable-transitions *::after {
   }
 }
 
+/* The document ground is the gallery's canvas, so an overscroll bounce on a
+   public page shows the same colour as the page; the admin shell, login and
+   error pages paint their own app base over it. */
 html,
 body {
-  background-color: var(--color-bg);
+  background-color: var(--color-canvas);
   color: var(--color-fg);
   font-family: var(--stack-sans);
-  font-feature-settings: 'tnum' 1;
+  /* Single-storey a and open digits: Inter's quieter alternates. */
+  font-feature-settings: 'cv11', 'ss01';
+  font-variant-numeric: tabular-nums;
   touch-action: manipulation;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Interface text is 14px; secondary 13px, annotations 12px. */
+body {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  letter-spacing: -0.005em;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  text-wrap: balance;
+}
+
+button,
+[role='button'],
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
 /* Reserve gutter for the scrollbar — avoids layout jolt on modal open. */
 html {
   scrollbar-gutter: stable;
+  text-autospace: normal;
+}
+
+/* The admin shell fills the window and scrolls inside its panel, so the
+   document itself never scrolls and needs no gutter. */
+html:has(.app-shell) {
+  scrollbar-gutter: auto;
+}
+
+input[type='search']::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /*
@@ -695,7 +740,7 @@ html {
  */
 * {
   scrollbar-width: thin;
-  scrollbar-color: var(--color-accented) transparent;
+  scrollbar-color: var(--color-border-strong) transparent;
 }
 
 *::-webkit-scrollbar {
@@ -706,16 +751,16 @@ html {
   background: transparent;
 }
 *::-webkit-scrollbar-thumb {
-  background: var(--color-accented);
+  background: var(--color-border-strong);
   border: 2px solid transparent;
   background-clip: padding-box;
   border-radius: 9999px;
 }
 *::-webkit-scrollbar-thumb:hover {
-  background-color: var(--color-border-strong);
+  background-color: var(--color-fg-subtle);
 }
 *::-webkit-scrollbar-thumb:active {
-  background-color: var(--color-fg-subtle);
+  background-color: var(--color-fg-dimmed);
 }
 *::-webkit-scrollbar-corner {
   background: transparent;
@@ -815,5 +860,367 @@ html.dark {
   ::selection {
     background: color-mix(in srgb, var(--color-primary) 16%, transparent);
     color: var(--color-fg);
+  }
+}
+
+/*
+ * Shared classes of the interface, registered as utilities.
+ *
+ * Why `@utility` and not `@layer components`: @nuxt/icon injects its own
+ * `@layer components` sheet ahead of this file, which makes `components`
+ * the *lowest* layer on the page — preflight's `* { padding: 0 }` would
+ * beat anything put there. As utilities these classes sit in the right
+ * layer, take variants (`lg:page-header`), and Tailwind sorts them ahead
+ * of single-purpose utilities, so `class="page-title mt-6"` still behaves
+ * as expected.
+ *
+ * State is `.is-active` or the matching aria attribute. Two rules hold
+ * everywhere: controls have no outline (their fill says what they are),
+ * and nothing is marked as selected by an underline (the selected item is
+ * a filled, rounded block).
+ */
+
+/* ---------- page layout (inside the admin shell's panel) ---------- */
+
+/* Root of a page. The panel scrolls; the page lays out header, toolbar
+   and body. */
+@utility page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+/* One compact row: title and a count on the left, actions on the right.
+   Sticks to the top of the panel, and draws a hairline under itself once
+   the page has scrolled. */
+@utility page-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  flex-shrink: 0;
+  /* Actions that do not fit beside the title go under it. */
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+  min-height: 3.25rem;
+  padding: 0.625rem var(--page-pad);
+  background-color: var(--color-default);
+
+  @supports (animation-timeline: scroll()) {
+    animation: bar-scroll-line linear both;
+    animation-timeline: scroll(nearest block);
+    animation-range: 0 1.5rem;
+  }
+}
+
+/* Wrap header and toolbar in this to make both stick. */
+@utility page-top {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  flex-shrink: 0;
+  background-color: var(--color-default);
+
+  @supports (animation-timeline: scroll()) {
+    animation: bar-scroll-line linear both;
+    animation-timeline: scroll(nearest block);
+    animation-range: 0 1.5rem;
+  }
+
+  & > .page-header {
+    position: static;
+    animation: none;
+  }
+}
+
+/* The same hairline for any other sticky bar. */
+@utility bar-scroll-line {
+  @supports (animation-timeline: scroll()) {
+    animation: bar-scroll-line linear both;
+    animation-timeline: scroll(nearest block);
+    animation-range: 0 1.5rem;
+  }
+}
+
+/* The one title of a page. Small on purpose: weight carries it, not size. */
+@utility page-title {
+  overflow: hidden;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.012em;
+  color: var(--color-fg-highlighted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Count or other secondary fact beside the title. */
+@utility page-meta {
+  flex-shrink: 0;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-fg-dimmed);
+  white-space: nowrap;
+}
+
+/* Search, filters, sort: the row under the header. */
+@utility page-toolbar {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 var(--page-pad) 0.75rem;
+}
+
+@utility page-body {
+  flex: 1;
+  min-width: 0;
+  padding: 0.25rem var(--page-pad) 2.5rem;
+}
+
+/* Form-like pages keep a reading width; lists take the whole panel.
+   Left-aligned, not centred, so every page's title starts on the same
+   line. */
+@utility page--narrow {
+  & > .page-body {
+    width: 100%;
+    max-width: calc(var(--page-narrow) + var(--page-pad) * 2);
+  }
+}
+
+/* A block of a page: a small heading row, then content. Consecutive
+   blocks keep a 2rem gap. */
+@utility section {
+  & + & {
+    margin-top: 2rem;
+  }
+}
+@utility section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+  min-height: 2rem;
+  margin-bottom: 0.5rem;
+}
+@utility section-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--color-fg-highlighted);
+}
+
+/* ---------- navigation ---------- */
+
+/* A row of the sidebar or of a list of destinations. The current one is
+   a filled block. */
+@utility nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  height: 2rem;
+  padding: 0 0.625rem;
+  border-radius: var(--radius-md);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-fg-dimmed);
+  text-align: left;
+  text-decoration: none;
+  white-space: nowrap;
+  outline: none;
+  transition:
+    background-color 120ms cubic-bezier(0.2, 0, 0, 1),
+    color 120ms cubic-bezier(0.2, 0, 0, 1);
+
+  &:hover {
+    background-color: var(--color-fill-hover);
+    color: var(--color-fg-highlighted);
+  }
+  &.is-active,
+  &[aria-current='page'] {
+    background-color: var(--color-fill-active);
+    color: var(--color-fg-highlighted);
+  }
+  &:focus-visible {
+    box-shadow: inset var(--ring-focus);
+  }
+}
+@utility nav-item__label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@utility nav-item__count {
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-fg-subtle);
+}
+
+/* ---------- choice controls ---------- */
+
+/* Exclusive options, also used as tabs and filters. The chosen one is a
+   filled block inside the well.
+   <div class="segmented" role="group">
+     <button class="segmented__option" aria-pressed="true">…</button>
+   </div> */
+@utility segmented {
+  display: inline-flex;
+  gap: 2px;
+  max-width: 100%;
+  padding: 2px;
+  border-radius: 10px;
+  background-color: var(--color-fill);
+}
+@utility segmented__option {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  height: 1.75rem;
+  padding: 0 0.75rem;
+  border-radius: var(--radius-md);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-fg-dimmed);
+  white-space: nowrap;
+  outline: none;
+  cursor: pointer;
+  transition:
+    background-color 120ms cubic-bezier(0.2, 0, 0, 1),
+    color 120ms cubic-bezier(0.2, 0, 0, 1);
+
+  &:hover {
+    color: var(--color-fg-highlighted);
+  }
+  &.is-active,
+  &[aria-pressed='true'],
+  &[aria-selected='true'],
+  &[aria-current='page'] {
+    background-color: var(--color-fill-active);
+    color: var(--color-fg-highlighted);
+  }
+  &:focus-visible {
+    box-shadow: var(--ring-focus);
+  }
+  &:disabled {
+    color: var(--color-fg-subtle);
+    cursor: not-allowed;
+  }
+}
+@utility segmented__count {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-fg-subtle);
+}
+
+/* A small tag inside a row or beside a title: a neutral fact. Add a
+   status wash (`bg-success-soft text-success`) for a state. */
+@utility chip {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.25rem;
+  height: 1.25rem;
+  padding: 0 0.5rem;
+  border-radius: var(--radius-full);
+  background-color: var(--color-fill);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--color-fg-muted);
+  white-space: nowrap;
+}
+
+/* ---------- lists ---------- */
+
+/* Rows without dividers. Their fill reaches 8px past the text column, so
+   the list pulls out by that much to keep the text on the page's edge. */
+@utility entry-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 0 -0.5rem;
+  padding: 0;
+  list-style: none;
+}
+@utility entry-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.25rem;
+  padding: 0.375rem 0.5rem;
+  border-radius: var(--radius-md);
+  transition: background-color 120ms cubic-bezier(0.2, 0, 0, 1);
+
+  &:hover {
+    background-color: var(--color-fill-hover);
+  }
+  &.is-selected,
+  &[aria-selected='true'] {
+    background-color: var(--color-fill-active);
+  }
+}
+/* A photograph's thumbnail in a row: chrome, so it takes a small radius. */
+@utility thumb-tile {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-fill);
+  color: var(--color-fg-subtle);
+}
+@utility entry-row__main {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ---------- states ---------- */
+
+/* A thin progress bar: the groove is the pressed fill, the bar the ink. */
+@utility progress {
+  width: 100%;
+  height: 4px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background-color: var(--color-fill-active);
+
+  & > * {
+    height: 100%;
+    border-radius: inherit;
+    background-color: var(--color-primary);
+    transition: width 160ms cubic-bezier(0.2, 0, 0, 1);
+  }
+}
+
+/* Nothing here yet, or nothing found. */
+@utility empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 4rem 1rem;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--color-fg-dimmed);
+  text-align: center;
+}
+
+@keyframes bar-scroll-line {
+  to {
+    box-shadow: 0 1px 0 var(--color-border);
   }
 }

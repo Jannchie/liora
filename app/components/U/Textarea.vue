@@ -51,7 +51,7 @@ function onInput(event: Event): void {
       :readonly="readonly"
       :aria-invalid="field.invalid.value || undefined"
       v-bind="{ ...attrs, class: undefined }"
-      class="block w-full resize-y bg-transparent px-3 py-2 text-[13px] leading-relaxed outline-none disabled:cursor-not-allowed"
+      class="block w-full resize-y bg-transparent px-3 py-2 text-sm leading-normal outline-none disabled:cursor-not-allowed"
       @input="onInput"
     />
   </div>

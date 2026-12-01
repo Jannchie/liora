@@ -6,8 +6,6 @@ const { t } = useI18n()
 const toast = useToast()
 const pageTitle = computed(() => t('admin.login.seoTitle'))
 const pageDescription = computed(() => t('admin.login.seoDescription'))
-const usernameId = 'admin-login-username'
-const passwordId = 'admin-login-password'
 
 useSeoMeta({
   title: () => pageTitle.value,
@@ -53,51 +51,38 @@ async function handleSubmit(): Promise<void> {
 </script>
 
 <template>
-  <div class="flex min-h-screen items-center justify-center bg-bg px-4 py-10">
-    <div class="w-full max-w-sm overflow-hidden rounded-[10px] border border-border bg-default">
-      <div class="flex h-14 items-center gap-2.5 border-b border-border px-5">
-        <Icon name="jannchie:aperture" class="h-5 w-5 shrink-0 text-highlighted" />
-        <span class="font-semibold tracking-[-0.01em] text-highlighted">Liora</span>
-        <span class="label-caption ml-auto flex items-center gap-1.5">
-          <Icon name="jannchie:shield-lock" class="h-3.5 w-3.5" />
-          {{ t('admin.login.sectionLabel') }}
-        </span>
+  <div class="flex min-h-dvh items-center justify-center bg-bg px-4 py-10">
+    <div class="w-full max-w-[22rem]">
+      <div class="mb-6 flex items-center justify-center gap-2 text-highlighted">
+        <Icon name="jannchie:aperture" class="h-5 w-5 shrink-0" />
+        <span class="text-[15px] font-medium tracking-[-0.015em]">Liora</span>
       </div>
-      <div class="space-y-6 px-5 py-6">
-        <div class="space-y-1.5">
-          <h1 class="text-xl font-semibold tracking-[-0.01em] text-highlighted">
-            {{ t('admin.login.heading') }}
-          </h1>
-          <p class="text-[13px] text-dimmed">
-            {{ pageDescription }}
-          </p>
-        </div>
+      <div class="rounded-lg border border-border bg-default p-5">
+        <h1 class="page-title mb-4">
+          {{ t('admin.login.heading') }}
+        </h1>
 
         <UForm class="flex flex-col gap-4" @submit.prevent="handleSubmit">
-          <div class="flex flex-col gap-2">
-            <label :for="usernameId" class="label-caption">
-              {{ t('admin.login.usernameLabel') }}
-            </label>
+          <UFormField name="admin-login-username" :label="t('admin.login.usernameLabel')">
             <UInput
-              :id="usernameId"
               v-model="form.username"
+              class="w-full"
+              size="lg"
               autocomplete="username"
               :placeholder="t('admin.login.usernamePlaceholder')"
             />
-          </div>
+          </UFormField>
 
-          <div class="flex flex-col gap-2">
-            <label :for="passwordId" class="label-caption">
-              {{ t('admin.login.passwordLabel') }}
-            </label>
+          <UFormField name="admin-login-password" :label="t('admin.login.passwordLabel')">
             <UInput
-              :id="passwordId"
               v-model="form.password"
+              class="w-full"
+              size="lg"
               type="password"
               autocomplete="current-password"
               :placeholder="t('admin.login.passwordPlaceholder')"
             />
-          </div>
+          </UFormField>
 
           <UAlert
             v-if="errorMessage"
@@ -105,13 +90,9 @@ async function handleSubmit(): Promise<void> {
             variant="soft"
             :title="t('admin.login.errorTitle')"
             :description="errorMessage"
-          >
-            <template #icon>
-              <Icon name="jannchie:alert-circle" class="h-5 w-5" />
-            </template>
-          </UAlert>
+          />
 
-          <UButton type="submit" color="primary" variant="solid" block :loading="submitting" icon="jannchie:login">
+          <UButton type="submit" color="primary" variant="solid" size="lg" block :loading="submitting">
             {{ t('admin.login.submit') }}
           </UButton>
         </UForm>

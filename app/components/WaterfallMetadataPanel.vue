@@ -162,50 +162,52 @@ const totalEntryCount = computed<number>(() => {
 
 <template>
   <!--
-    Sections of the viewer's info column, stacked edge to edge and closed by
-    one hairline each. Exposure is a strip of cells on one shared column
-    grid, with the shooting modes as pills under it; the rest of the EXIF is
-    a key / value list — label column on the left, value on the right — so
-    a dozen fields read as one table instead of a dozen blocks.
-    Numbers (exposure values, dates, sizes) are set in mono.
+    Sections of the viewer's info column, told apart by spacing. Exposure
+    is a grid of filled tiles on one shared column grid, with the shooting
+    modes as pills under it; the rest of the EXIF is a key / value list —
+    label column on the left, value on the right — so a dozen fields read
+    as one table instead of a dozen blocks. Numbers (exposure values,
+    dates, sizes) take tabular figures.
   -->
-  <div class="text-[13px] text-default">
+  <div class="text-sm text-default">
     <template v-if="hasMetadata">
       <section
         v-if="
           mainExposureEntries.length > 0 || halfWidthExposureEntries.length > 0 || secondaryExposureEntries.length > 0
         "
-        class="border-b border-border"
+        class="px-5 pb-2 pt-4"
       >
-        <p class="label-caption flex items-center gap-1.5 px-5 pb-3 pt-4">
+        <p class="label-caption flex items-center gap-1.5 pb-2.5">
           <Icon name="jannchie:sliders" class="h-3.5 w-3.5" />
           <span>{{ t('gallery.metadata.exposure') }}</span>
         </p>
         <template v-for="(row, rowIndex) in [mainExposureEntries, halfWidthExposureEntries]" :key="rowIndex">
           <div
             v-if="row.length > 0"
-            class="grid divide-x divide-border border-t border-border"
+            class="mb-1.5 grid gap-1.5"
             :style="{ gridTemplateColumns: `repeat(${exposureColumns}, minmax(0, 1fr))` }"
           >
             <div
               v-for="item in row"
               :key="item.label"
-              class="flex min-w-0 flex-col gap-1.5 px-4 py-3"
+              class="surface-sunken flex min-w-0 flex-col gap-1 px-3 py-2.5"
               :aria-label="`${item.label}: ${item.value}`"
             >
               <span class="label-caption-sm flex items-center gap-1">
                 <Icon :name="item.icon" class="h-3 w-3" />
                 <span class="truncate">{{ item.label }}</span>
               </span>
-              <span class="num-tabular truncate text-[15px] leading-tight text-highlighted">{{ item.value }}</span>
+              <span class="num-tabular truncate text-[15px] font-medium leading-tight text-highlighted">{{
+                item.value
+              }}</span>
             </div>
           </div>
         </template>
-        <div v-if="secondaryExposureEntries.length > 0" class="flex flex-wrap gap-1 border-t border-border px-4 py-3">
+        <div v-if="secondaryExposureEntries.length > 0" class="flex flex-wrap gap-1 pt-1">
           <span
             v-for="item in secondaryExposureEntries"
             :key="item.label"
-            class="inline-flex items-center gap-1.5 rounded-full bg-muted px-2 py-px text-xs leading-5 text-dimmed"
+            class="inline-flex items-center gap-1.5 rounded-full bg-fill px-2 py-px text-xs leading-5 text-dimmed"
             :aria-label="`${item.label}: ${item.value}`"
           >
             <span>{{ item.label }}</span>
@@ -213,11 +215,8 @@ const totalEntryCount = computed<number>(() => {
           </span>
         </div>
       </section>
-      <section
-        v-if="focusEntry || cropEntry || showCameraLookCard || metadataEntries.length > 0"
-        class="border-b border-border pb-3"
-      >
-        <p class="label-caption flex items-center gap-1.5 px-5 pb-2 pt-4">
+      <section v-if="focusEntry || cropEntry || showCameraLookCard || metadataEntries.length > 0" class="pb-2 pt-4">
+        <p class="label-caption flex items-center gap-1.5 px-5 pb-1.5">
           <Icon name="jannchie:info" class="h-3.5 w-3.5" />
           <span>{{ t('gallery.metadata.section') }}</span>
           <span class="num-tabular text-subtle">{{ totalEntryCount }}</span>
@@ -241,7 +240,7 @@ const totalEntryCount = computed<number>(() => {
               <Icon :name="focusEntry.icon" class="h-3.5 w-3.5" />
               <span>{{ focusEntry.label }}</span>
             </span>
-            <span class="meta-value whitespace-pre-line num-tabular text-xs">
+            <span class="meta-value whitespace-pre-line num-tabular text-[13px]">
               {{ focusEntry.value }}
             </span>
           </button>
@@ -250,7 +249,7 @@ const totalEntryCount = computed<number>(() => {
               <Icon :name="cropEntry.icon" class="h-3.5 w-3.5" />
               <span>{{ cropEntry.label }}</span>
             </span>
-            <span class="meta-value num-tabular whitespace-pre-line text-xs">
+            <span class="meta-value num-tabular whitespace-pre-line text-[13px]">
               {{ cropEntry.value }}
             </span>
           </div>
@@ -278,7 +277,7 @@ const totalEntryCount = computed<number>(() => {
               v-else
               class="meta-value whitespace-pre-line"
               :class="
-                item.icon === 'jannchie:clock' || item.icon === 'jannchie:crop' ? 'num-tabular text-xs' : undefined
+                item.icon === 'jannchie:clock' || item.icon === 'jannchie:crop' ? 'num-tabular text-[13px]' : undefined
               "
             >
               {{ item.value }}
@@ -305,7 +304,7 @@ const totalEntryCount = computed<number>(() => {
         :groups="lightroomRecipe.groups"
       />
     </template>
-    <div v-else class="border-b border-border px-5 py-8 text-center text-[13px] text-dimmed">
+    <div v-else class="px-5 py-8 text-center text-[13px] text-dimmed">
       {{ t('gallery.metadata.empty') }}
     </div>
   </div>

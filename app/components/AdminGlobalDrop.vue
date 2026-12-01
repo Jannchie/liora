@@ -125,15 +125,15 @@ onBeforeUnmount(() => {
         style="background-color: color-mix(in srgb, var(--color-default) 82%, transparent); backdrop-filter: blur(6px)"
       >
         <div
-          class="flex h-full w-full flex-col items-center justify-center gap-3 rounded-lg text-center shadow-[inset_0_0_0_1px_var(--color-primary)]"
+          class="flex h-full w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-border-strong text-center"
         >
-          <span class="flex h-14 w-14 items-center justify-center rounded-full bg-muted text-primary">
-            <Icon name="jannchie:cloud-upload" class="h-7 w-7" />
+          <span class="mb-1 flex h-12 w-12 items-center justify-center rounded-xl bg-fill-active text-highlighted">
+            <Icon name="jannchie:cloud-upload" class="h-6 w-6" />
           </span>
           <p class="text-sm font-medium text-highlighted">
             {{ t('admin.upload.globalDrop.title') }}
           </p>
-          <p class="text-xs text-dimmed">
+          <p class="text-[13px] text-dimmed">
             {{ t('admin.upload.globalDrop.hint') }}
           </p>
         </div>

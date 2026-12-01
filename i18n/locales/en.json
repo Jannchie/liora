@@ -390,7 +390,6 @@
       "toastSuccess": "Signed in",
       "toastFailed": "Sign-in failed",
       "errorFallback": "Sign-in failed, please retry.",
-      "sectionLabel": "Admin Panel",
       "heading": "Sign in",
       "usernameLabel": "Username",
       "usernamePlaceholder": "Enter username",
@@ -483,10 +482,8 @@
       },
       "sections": {
         "upload": {
-          "label": "Upload photo",
           "dropHint": "Drag photos or videos here or click to pick (multiple allowed)",
           "supported": "Images (JPG/PNG…) or videos (MP4/MOV…)",
-          "autoRouteHint": "Live / motion photos are detected and their video uploaded too; picking several files opens the batch queue",
           "mode": {
             "image": "Photo",
             "live": "Live photo"
@@ -502,7 +499,6 @@
         },
         "livePhoto": {
           "title": "Live photo video",
-          "frameHint": "Pick a frame with the slider. Default is the last frame.",
           "useFrame": "Use this frame",
           "framePlaceholder": "Select a frame from the video"
         },
@@ -534,12 +530,10 @@
       "fields": {
         "width": {
           "label": "Width",
-          "description": "Unit: px",
           "placeholder": "800"
         },
         "height": {
           "label": "Height",
-          "description": "Unit: px",
           "placeholder": "1200"
         },
         "aperture": {
@@ -632,8 +626,7 @@
         },
         "captureTime": {
           "label": "Capture time",
-          "placeholder": "Select capture time",
-          "description": "Use local time; it is stored as a standard ISO datetime."
+          "placeholder": "Select capture time"
         },
         "title": {
           "label": "Title (optional)",
@@ -880,8 +873,7 @@
         "genre": {
           "label": "Genre",
           "placeholder": "Select genre",
-          "auto": "Auto classify",
-          "autoDescription": "Use GPT to suggest a genre based on the current image."
+          "auto": "Auto classify"
         }
       },
       "genreOptions": {
@@ -954,13 +946,11 @@
       "fields": {
         "name": {
           "label": "Site name",
-          "placeholder": "e.g. Liora Gallery",
-          "help": "Shown on the info card and in the browser title."
+          "placeholder": "e.g. Liora Gallery"
         },
         "description": {
           "label": "Site description",
-          "placeholder": "Intro for the homepage (optional)",
-          "help": "Appears on the info card; keep it brief."
+          "placeholder": "Intro for the homepage (optional)"
         },
         "customCss": {
           "label": "Custom CSS",
@@ -969,7 +959,6 @@
         },
         "infoPlacement": {
           "label": "Info placement",
-          "help": "Choose where to show the site title and description.",
           "header": "Header",
           "waterfall": "Waterfall card"
         },
@@ -1024,7 +1013,6 @@
       "seoTitle": "Series | Liora",
       "seoDescription": "Manage series and manual ordering.",
       "title": "Series",
-      "listTitle": "All series",
       "count": "{count} photos",
       "deleteConfirm": "Delete this series?",
       "create": {
@@ -1078,12 +1066,10 @@
       "seoTitle": "Maintenance | Liora",
       "seoDescription": "Run backfill tasks to repair or update existing works.",
       "title": "Maintenance",
-      "warningTitle": "Heads up",
       "warningDescription": "These tasks scan every work and may take a while. Run them during off-peak hours.",
       "run": "Run",
       "running": "Running…",
       "result": {
-        "none": "Not run yet",
         "generic": "{total} total, {updated} updated, {skipped} skipped",
         "orientation": "{total} total, {checked} checked, {updated} updated, {failed} failed",
         "series": "{totalFiles} files, {createdSeries} series created, {linkedFiles} files linked"
@@ -1146,7 +1132,6 @@
       "seoTitle": "Series | Liora",
       "seoDescription": "Browse all photo series.",
       "title": "Series",
-      "description": "Browse grouped photo stories and projects.",
       "manage": "Manage series",
       "loadFailed": "Failed to load series.",
       "empty": "No series yet.",
@@ -1166,7 +1151,6 @@
     }
   },
   "error": {
-    "eyebrow": "Error",
     "notFound": {
       "title": "Page not found",
       "description": "There is nothing at this path. The link may be wrong, or the page may have moved."
@@ -1175,8 +1159,6 @@
       "title": "Something went wrong",
       "description": "The server could not complete this request."
     },
-    "pathLabel": "Path",
-    "statusLabel": "Status",
     "actions": {
       "home": "Go to photos",
       "series": "Browse series"

@@ -390,7 +390,6 @@
       "toastSuccess": "サインインしました",
       "toastFailed": "サインインに失敗しました",
       "errorFallback": "サインインに失敗しました。再度お試しください。",
-      "sectionLabel": "管理パネル",
       "heading": "サインイン",
       "usernameLabel": "ユーザー名",
       "usernamePlaceholder": "ユーザー名を入力",
@@ -483,10 +482,8 @@
       },
       "sections": {
         "upload": {
-          "label": "写真をアップロード",
           "dropHint": "ここに写真や動画をドラッグするかクリックして選択（複数可）",
           "supported": "JPG/PNG などの画像、MP4/MOV などの動画に対応",
-          "autoRouteHint": "Live Photo・モーションフォトは自動で検出され動画も一緒にアップロードされます。複数選択すると一括キューに入ります",
           "mode": {
             "image": "写真",
             "live": "Live Photo"
@@ -502,7 +499,6 @@
         },
         "livePhoto": {
           "title": "Live Photo 動画",
-          "frameHint": "スライダーでフレームを選択します。デフォルトは最後のフレームです。",
           "useFrame": "このフレームを使用",
           "framePlaceholder": "動画からフレームを選択してください"
         },
@@ -534,12 +530,10 @@
       "fields": {
         "width": {
           "label": "幅",
-          "description": "単位: px",
           "placeholder": "800"
         },
         "height": {
           "label": "高さ",
-          "description": "単位: px",
           "placeholder": "1200"
         },
         "aperture": {
@@ -632,8 +626,7 @@
         },
         "captureTime": {
           "label": "撮影日時",
-          "placeholder": "撮影日時を選択",
-          "description": "ローカル時間で入力し、標準的な ISO 形式で保存されます。"
+          "placeholder": "撮影日時を選択"
         },
         "title": {
           "label": "タイトル（任意）",
@@ -880,8 +873,7 @@
         "genre": {
           "label": "ジャンル",
           "placeholder": "ジャンルを選択",
-          "auto": "自動分類",
-          "autoDescription": "現在の画像を基に GPT でジャンルを提案します。"
+          "auto": "自動分類"
         }
       },
       "genreOptions": {
@@ -954,13 +946,11 @@
       "fields": {
         "name": {
           "label": "サイト名",
-          "placeholder": "例：Liora Gallery",
-          "help": "情報カードとブラウザーのタイトルに表示されます。"
+          "placeholder": "例：Liora Gallery"
         },
         "description": {
           "label": "サイト説明",
-          "placeholder": "ホームの紹介文（任意）",
-          "help": "情報カードに表示されます。短くまとめてください。"
+          "placeholder": "ホームの紹介文（任意）"
         },
         "customCss": {
           "label": "カスタム CSS",
@@ -969,7 +959,6 @@
         },
         "infoPlacement": {
           "label": "情報の表示位置",
-          "help": "サイト名と説明をどこに表示するか選択します。",
           "header": "ヘッダー",
           "waterfall": "ウォーターフローのカード"
         },
@@ -1024,7 +1013,6 @@
       "seoTitle": "シリーズ管理 | Liora",
       "seoDescription": "シリーズ、カバー、並び順を管理します。",
       "title": "シリーズ管理",
-      "listTitle": "シリーズ一覧",
       "count": "{count} 枚",
       "deleteConfirm": "このシリーズを削除しますか？",
       "create": {
@@ -1078,12 +1066,10 @@
       "seoTitle": "メンテナンス | Liora",
       "seoDescription": "バックフィルタスクを実行して既存作品のメタデータを修復・更新します。",
       "title": "メンテナンス",
-      "warningTitle": "注意",
       "warningDescription": "これらのタスクはすべての作品を走査するため、時間がかかる場合があります。アクセスが少ない時間に実行してください。",
       "run": "実行",
       "running": "実行中…",
       "result": {
-        "none": "未実行",
         "generic": "合計 {total} 件、更新 {updated} 件、スキップ {skipped} 件",
         "orientation": "合計 {total} 件、確認 {checked} 件、更新 {updated} 件、失敗 {failed} 件",
         "series": "作品 {totalFiles} 件、シリーズ作成 {createdSeries} 件、関連付け {linkedFiles} 件"
@@ -1146,7 +1132,6 @@
       "seoTitle": "シリーズ | Liora",
       "seoDescription": "すべてのシリーズを閲覧します。",
       "title": "シリーズ",
-      "description": "テーマ別・プロジェクト別に作品を閲覧します。",
       "manage": "シリーズ管理",
       "loadFailed": "シリーズの読み込みに失敗しました。",
       "empty": "シリーズはまだありません。",
@@ -1166,7 +1151,6 @@
     }
   },
   "error": {
-    "eyebrow": "エラー",
     "notFound": {
       "title": "ページが見つかりません",
       "description": "このパスにはコンテンツがありません。リンクが誤っているか、ページが移動した可能性があります。"
@@ -1175,8 +1159,6 @@
       "title": "問題が発生しました",
       "description": "サーバーはこのリクエストを完了できませんでした。"
     },
-    "pathLabel": "パス",
-    "statusLabel": "ステータス",
     "actions": {
       "home": "写真へ戻る",
       "series": "シリーズを見る"

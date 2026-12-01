@@ -221,7 +221,7 @@ usePageSeo({
             :title="t('mapView.backToGallery')"
           />
           <div class="min-w-0">
-            <h1 class="truncate text-[15px] font-semibold tracking-[-0.01em] text-highlighted">
+            <h1 class="truncate text-[15px] font-medium tracking-[-0.012em] text-highlighted">
               {{ siteName }}
             </h1>
             <p class="num-tabular text-xs text-dimmed">
@@ -257,21 +257,21 @@ usePageSeo({
           </div>
           <NuxtLink
             :to="`/photo/${focus.id}`"
-            class="block max-h-[60vh] overflow-hidden rounded-md bg-muted outline-none focus-visible:shadow-[var(--ring-focus)]"
+            class="block max-h-[60vh] overflow-hidden rounded-md bg-fill outline-none focus-visible:shadow-[var(--ring-focus)]"
             :style="{ aspectRatio: `${focus.width} / ${focus.height}` }"
             :title="t('mapView.openPhoto')"
           >
             <img :src="thumb(focus.imageUrl, 720)" :alt="photoTitle(focus)" class="block h-full w-full object-cover" />
           </NuxtLink>
-          <h2 class="mt-3 text-[15px] font-semibold leading-snug text-highlighted [overflow-wrap:anywhere]">
+          <h2 class="mt-3 text-[15px] font-medium leading-snug text-highlighted [overflow-wrap:anywhere]">
             {{ photoTitle(focus) }}
           </h2>
           <p v-if="focus.title && focus.place" class="mt-0.5 text-[13px] text-dimmed">
             {{ focus.place }}
           </p>
 
-          <dl class="mt-3 text-[13px]">
-            <div v-if="focus.captureTime" class="flex gap-3 border-b border-border py-1.5">
+          <dl class="mt-3 text-sm">
+            <div v-if="focus.captureTime" class="flex gap-3 py-1">
               <dt class="w-16 shrink-0 text-dimmed">
                 {{ t('gallery.metadata.captureTime') }}
               </dt>
@@ -279,7 +279,7 @@ usePageSeo({
                 {{ formatDateTime(focus.captureTime) }}
               </dd>
             </div>
-            <div class="flex gap-3 border-b border-border py-1.5">
+            <div class="flex gap-3 py-1">
               <dt class="w-16 shrink-0 text-dimmed">
                 {{ t('gallery.metadata.location') }}
               </dt>
@@ -287,7 +287,7 @@ usePageSeo({
                 {{ coordinates(focus) }}
               </dd>
             </div>
-            <div v-if="device" class="flex gap-3 border-b border-border py-1.5">
+            <div v-if="device" class="flex gap-3 py-1">
               <dt class="w-16 shrink-0 text-dimmed">
                 {{ t('gallery.metadata.device') }}
               </dt>
@@ -300,10 +300,10 @@ usePageSeo({
             <li
               v-for="entry in exposure"
               :key="entry.label"
-              class="flex flex-col gap-0.5 rounded-md bg-muted px-2.5 py-2"
+              class="flex flex-col gap-0.5 rounded-md bg-fill px-2.5 py-2"
             >
-              <span class="text-[11px] text-dimmed">{{ entry.label }}</span>
-              <b class="num-tabular text-[13px] font-semibold text-highlighted">{{ entry.value }}</b>
+              <span class="text-xs text-dimmed">{{ entry.label }}</span>
+              <b class="num-tabular text-sm font-medium text-highlighted">{{ entry.value }}</b>
             </li>
           </ul>
 
@@ -363,10 +363,10 @@ usePageSeo({
                 :src="thumb(point.imageUrl, 320)"
                 alt=""
                 loading="lazy"
-                class="aspect-[4/3] w-full rounded-md bg-muted object-cover -outline-offset-2 group-hover:outline-2 group-hover:outline-[var(--mapette-accent)] group-focus-visible:outline-2 group-focus-visible:outline-[var(--mapette-accent)]"
+                class="aspect-[4/3] w-full rounded-md bg-fill object-cover -outline-offset-2 group-hover:outline-2 group-hover:outline-[var(--mapette-accent)] group-focus-visible:outline-2 group-focus-visible:outline-[var(--mapette-accent)]"
               />
-              <span class="line-clamp-1 text-xs text-toned">{{ photoTitle(point) }}</span>
-              <span v-if="point.captureTime" class="num-tabular -mt-1 text-[11px] text-dimmed">{{
+              <span class="line-clamp-1 text-[13px] text-toned">{{ photoTitle(point) }}</span>
+              <span v-if="point.captureTime" class="num-tabular -mt-1 text-xs text-dimmed">{{
                 formatDate(point.captureTime)
               }}</span>
             </button>
@@ -375,7 +375,7 @@ usePageSeo({
       </div>
 
       <template #footer>
-        <div class="flex items-center gap-1 px-2 py-1.5 text-[11px] text-dimmed">
+        <div class="flex items-center gap-1 px-2 py-1.5 text-xs text-dimmed">
           <span class="min-w-0 flex-1 truncate px-1">
             <a
               href="https://www.openstreetmap.org/copyright"

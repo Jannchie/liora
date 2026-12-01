@@ -23,11 +23,11 @@ provide('u-form-field', {
 <template>
   <div class="flex flex-col gap-1.5">
     <div v-if="label || hint" class="flex items-baseline justify-between gap-2">
-      <label v-if="label" :for="fieldId" class="text-xs font-medium text-muted">
+      <label v-if="label" :for="fieldId" class="text-[13px] font-medium text-muted">
         {{ label }}
         <span v-if="required" class="text-error" aria-hidden="true">*</span>
       </label>
-      <span v-if="hint" class="text-[11px] text-dimmed">{{ hint }}</span>
+      <span v-if="hint" class="text-xs text-dimmed">{{ hint }}</span>
     </div>
     <slot />
     <p v-if="error" class="flex items-start gap-1 text-xs leading-snug text-error" role="alert">

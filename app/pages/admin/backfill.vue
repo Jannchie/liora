@@ -87,52 +87,38 @@ async function run(command: BackfillCommand): Promise<void> {
 </script>
 
 <template>
-  <div>
-    <UPageHeader :title="t('admin.backfill.title')" :description="t('admin.backfill.seoDescription')" />
+  <div class="page page--narrow">
+    <UPageHeader :title="t('admin.backfill.title')" />
 
-    <div class="wire-band">
+    <div class="page-body">
       <UAlert
         color="warning"
         variant="soft"
         icon="jannchie:alert-triangle"
-        :title="t('admin.backfill.warningTitle')"
         :description="t('admin.backfill.warningDescription')"
       />
-    </div>
 
-    <!-- Commands form one hairline grid with shared edges: the band above
-         supplies the top rule, each cell draws only its right and bottom,
-         and the last column's right edge tucks under the shell's side rule
-         (-mr-px) so no line doubles. -->
-    <div class="grid sm:-mr-px sm:grid-cols-2">
-      <section
-        v-for="command in commands"
-        :key="command.key"
-        class="flex flex-col gap-4 border-b border-border px-4 py-6 sm:border-r sm:px-8 sm:py-7"
-      >
-        <div class="flex items-start gap-3">
-          <Icon :name="command.icon" class="mt-0.5 h-4 w-4 shrink-0 text-dimmed" />
-          <div class="min-w-0 space-y-1">
-            <h3 class="text-[13.5px] font-semibold tracking-[-0.01em] text-highlighted">
+      <!-- One task per row: what it does on the left, its last result and
+           the run key on the right. -->
+      <ul class="entry-list mt-4">
+        <li v-for="command in commands" :key="command.key" class="entry-row gap-3 py-2.5">
+          <span class="thumb-tile h-9 w-9 self-start text-muted">
+            <Icon :name="command.icon" class="h-4 w-4" />
+          </span>
+          <div class="entry-row__main">
+            <h2 class="text-sm font-medium text-highlighted">
               {{ t(`admin.backfill.commands.${command.key}.title`) }}
-            </h3>
-            <p class="text-[13px] leading-relaxed text-dimmed">
+            </h2>
+            <p class="text-[13px] leading-snug text-dimmed">
               {{ t(`admin.backfill.commands.${command.key}.description`) }}
             </p>
-          </div>
-        </div>
-
-        <div class="mt-auto flex items-center justify-between gap-4 pl-7">
-          <p class="num-tabular min-w-0 text-xs" :class="results[command.key] ? 'text-toned' : 'text-subtle'">
-            <template v-if="results[command.key]">
+            <p v-if="results[command.key]" class="num-tabular mt-1 text-[13px] text-toned">
               {{ results[command.key] }}
-            </template>
-            <template v-else>
-              {{ t('admin.backfill.result.none') }}
-            </template>
-          </p>
+            </p>
+          </div>
           <UButton
-            color="primary"
+            color="neutral"
+            variant="soft"
             size="sm"
             icon="jannchie:play"
             class="shrink-0"
@@ -142,14 +128,8 @@ async function run(command: BackfillCommand): Promise<void> {
           >
             {{ runningKey === command.key ? t('admin.backfill.running') : t('admin.backfill.run') }}
           </UButton>
-        </div>
-      </section>
-      <!-- Odd count: a blank cell closes the last row so its rules stay whole. -->
-      <div
-        v-if="commands.length % 2 === 1"
-        class="hidden border-b border-r border-border sm:block"
-        aria-hidden="true"
-      />
+        </li>
+      </ul>
     </div>
   </div>
 </template>

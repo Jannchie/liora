@@ -207,18 +207,17 @@ async function handleSave(): Promise<void> {
   >
     <template #content>
       <div class="flex h-full flex-col bg-default">
-        <header class="flex items-center justify-between gap-3 border-b border-border px-5 py-3">
-          <div class="min-w-0 space-y-0.5">
-            <p class="label-caption">
+        <header class="flex min-h-13 shrink-0 items-center justify-between gap-3 border-b border-border px-4 sm:px-6">
+          <div class="flex min-w-0 items-baseline gap-2.5">
+            <h3 class="page-title shrink-0">
               {{ t('admin.files.recompose.title') }}
-            </p>
-            <h3 class="truncate text-[15px] font-semibold tracking-[-0.01em] text-highlighted">
-              {{ file?.title || t('common.labels.untitled') }}
             </h3>
+            <span class="page-meta min-w-0 shrink truncate">{{ file?.title || t('common.labels.untitled') }}</span>
           </div>
           <UButton
             variant="ghost"
             color="neutral"
+            square
             icon="jannchie:x"
             :aria-label="t('common.actions.close')"
             @click="handleClose"
@@ -244,12 +243,12 @@ async function handleSave(): Promise<void> {
             </div>
           </div>
 
-          <!-- CONTROLS: a detail column of hairline-separated sections, one line per seam. -->
+          <!-- CONTROLS: a detail column of sections told apart by spacing. -->
           <aside
             v-if="editor"
             class="recompose-controls flex max-h-[45vh] w-full shrink-0 flex-col overflow-y-auto border-t border-border bg-default lg:max-h-none lg:w-[340px] lg:border-t-0 lg:border-l"
           >
-            <div class="border-b border-border px-5 py-4">
+            <div class="px-5 pb-2 pt-4">
               <USection :label="t('admin.files.recompose.aspect.label')" icon="jannchie:crop">
                 <div class="flex flex-wrap gap-1">
                   <UButton
@@ -269,7 +268,7 @@ async function handleSave(): Promise<void> {
               </USection>
             </div>
 
-            <div class="border-b border-border px-5 py-4">
+            <div class="px-5 pb-2 pt-4">
               <USection :label="t('admin.files.recompose.rotate.label')" icon="jannchie:rotate">
                 <div class="flex flex-wrap gap-1">
                   <UButton
@@ -318,7 +317,7 @@ async function handleSave(): Promise<void> {
               </USection>
             </div>
 
-            <div class="border-b border-border px-5 py-4">
+            <div class="px-5 pb-2 pt-4">
               <USection :label="t('admin.files.recompose.straighten')" icon="jannchie:angle">
                 <div class="flex items-center gap-3">
                   <input
@@ -338,7 +337,7 @@ async function handleSave(): Promise<void> {
               </USection>
             </div>
 
-            <div class="border-b border-border px-5 py-4">
+            <div class="px-5 pb-2 pt-4">
               <USection :label="t('admin.files.recompose.stretch.label')" icon="jannchie:arrows-horizontal">
                 <div class="space-y-1">
                   <div class="flex items-center gap-3">
@@ -381,7 +380,7 @@ async function handleSave(): Promise<void> {
               </USection>
             </div>
 
-            <div class="border-b border-border px-5 py-4">
+            <div class="px-5 pb-2 pt-4">
               <USection :label="t('admin.files.recompose.perspective.label')" icon="jannchie:perspective">
                 <div class="space-y-1">
                   <div class="flex items-center gap-3">
@@ -424,24 +423,26 @@ async function handleSave(): Promise<void> {
               </USection>
             </div>
 
-            <!-- Readout + hint close the column; nothing follows, so no bottom hairline. -->
+            <!-- Readout + hint close the column. -->
             <div class="space-y-3 px-5 py-4">
               <dl class="flex items-baseline justify-between gap-2">
                 <dt class="label-caption">
                   {{ t('admin.files.recompose.framedSize') }}
                 </dt>
-                <dd class="text-xs tabular-nums text-highlighted">
+                <dd class="text-[13px] font-medium tabular-nums text-highlighted">
                   {{ editor.framedDims.width }} × {{ editor.framedDims.height }}
                 </dd>
               </dl>
-              <p class="text-xs leading-relaxed text-dimmed">
+              <p class="text-[13px] leading-relaxed text-dimmed">
                 {{ t('admin.files.recompose.hint') }}
               </p>
             </div>
           </aside>
         </div>
 
-        <footer class="flex items-center justify-between gap-2 border-t border-border bg-default px-5 py-3">
+        <footer
+          class="flex shrink-0 items-center justify-between gap-2 border-t border-border bg-default px-4 py-3 pb-safe-offset-3 sm:px-6"
+        >
           <UButton
             variant="ghost"
             color="neutral"

@@ -46,7 +46,7 @@ const sizeClass = computed(() => {
       return 'h-10 text-sm'
     }
     default: {
-      return 'h-8 text-[13px]'
+      return 'h-8 text-sm'
     }
   }
 })

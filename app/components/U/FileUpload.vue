@@ -75,15 +75,11 @@ defineExpose({ inputRef, clear })
 
 <template>
   <!-- The whole surface is the hit area: no dashed frame, just a fill that
-       answers hover and an inset primary hairline while a file is dragged
-       over. Callers can fill the default slot to make their own chrome
+       answers hover and deepens while a file is dragged over. Callers can fill the default slot to make their own chrome
        (captions, hints) part of the same target. -->
   <div
-    class="group relative flex cursor-pointer flex-col outline-none transition-colors duration-150 focus-visible:shadow-[var(--ring-focus)]"
-    :class="[
-      isDragging ? 'bg-muted shadow-[inset_0_0_0_1px_var(--color-primary)]' : 'hover:bg-muted',
-      disabled ? 'pointer-events-none opacity-60' : '',
-    ]"
+    class="group relative flex cursor-pointer flex-col rounded-lg bg-fill outline-none transition-colors focus-visible:shadow-[var(--ring-focus)]"
+    :class="[isDragging ? 'bg-fill-active' : 'hover:bg-fill-hover', disabled ? 'pointer-events-none opacity-60' : '']"
     role="button"
     tabindex="0"
     data-dropzone
@@ -97,19 +93,16 @@ defineExpose({ inputRef, clear })
     <slot />
     <div class="flex flex-col items-center justify-center gap-3 px-6 py-12 text-center sm:py-14">
       <span
-        class="flex h-12 w-12 items-center justify-center rounded-full bg-muted text-highlighted transition-colors duration-150 group-hover:bg-accented"
-        :class="isDragging ? 'bg-accented text-primary' : ''"
+        class="flex h-10 w-10 items-center justify-center rounded-[10px] bg-fill text-muted transition-colors group-hover:text-fg-highlighted"
+        :class="isDragging ? 'text-highlighted' : ''"
       >
-        <Icon
-          name="jannchie:cloud-upload"
-          class="h-6 w-6 transition-transform duration-150 group-hover:-translate-y-0.5"
-        />
+        <Icon name="jannchie:cloud-upload" class="h-5 w-5" />
       </span>
       <div class="space-y-1">
-        <p v-if="label" class="text-[13px] font-medium text-highlighted">
+        <p v-if="label" class="text-sm font-medium text-highlighted">
           {{ label }}
         </p>
-        <p v-if="description" class="text-xs text-dimmed">
+        <p v-if="description" class="text-[13px] text-dimmed">
           {{ description }}
         </p>
         <p v-if="modelValue" class="font-mono text-xs text-highlighted">

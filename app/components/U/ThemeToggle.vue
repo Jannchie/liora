@@ -130,7 +130,7 @@ function nextMode(): void {
 <template>
   <button
     type="button"
-    class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md leading-none text-muted outline-none transition-colors duration-150 ease-out hover:bg-muted hover:text-fg-highlighted focus-visible:shadow-[var(--ring-focus)]"
+    class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md leading-none text-dimmed outline-none transition-colors hover:bg-fill-hover hover:text-fg-highlighted active:bg-fill-active focus-visible:shadow-[var(--ring-focus)]"
     :title="`Theme: ${label} (click to cycle)`"
     :aria-label="`Switch theme (current: ${label})`"
     @click="nextMode"

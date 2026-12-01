@@ -79,7 +79,7 @@ const sizeClass = computed(() => {
       return 'h-10 text-sm pl-3.5 pr-2.5'
     }
     default: {
-      return 'h-8 text-[13px] pl-3 pr-2'
+      return 'h-8 text-sm pl-3 pr-2'
     }
   }
 })
@@ -307,12 +307,15 @@ onBeforeUnmount(() => {
         :class="isOpen ? 'rotate-180' : ''"
       />
     </button>
+    <!-- Out of flow from its first frame: Nuxt's body teleports land at the
+         top of <body>, so an in-flow list would push the page down for a
+         tick and be measured against the shifted trigger. -->
     <Teleport to="body">
       <div
         v-if="isOpen"
         ref="popoverRef"
         role="listbox"
-        class="field-popover z-[9999] flex flex-col gap-px overflow-y-auto p-1"
+        class="field-popover fixed z-[9999] flex flex-col gap-px overflow-y-auto p-1"
         :style="popoverStyle"
         @mousedown.prevent
       >

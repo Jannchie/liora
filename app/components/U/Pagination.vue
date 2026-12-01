@@ -51,14 +51,14 @@ function go(target: number): void {
 }
 
 const btnBase =
-  'inline-flex h-7 min-w-7 items-center justify-center rounded-md px-1.5 num-tabular text-[12.5px] outline-none transition-colors focus-visible:shadow-[var(--ring-focus)]'
+  'inline-flex h-7 min-w-7 items-center justify-center rounded-md px-1.5 num-tabular text-[13px] font-medium outline-none transition-colors focus-visible:shadow-[var(--ring-focus)]'
 </script>
 
 <template>
   <nav class="flex items-center gap-0.5" aria-label="Pagination">
     <button
       type="button"
-      class="text-muted hover:text-fg disabled:opacity-50 disabled:cursor-not-allowed"
+      class="text-dimmed hover:bg-fill-hover hover:text-fg-highlighted disabled:pointer-events-none disabled:opacity-45"
       :class="btnBase"
       :disabled="page <= 1"
       aria-label="Previous page"
@@ -70,17 +70,17 @@ const btnBase =
       <button
         v-if="typeof item === 'number'"
         type="button"
-        :class="[btnBase, item === page ? 'chip-raised' : 'text-muted hover:text-fg-highlighted']"
+        :class="[btnBase, item === page ? 'chip-raised' : 'text-dimmed hover:bg-fill-hover hover:text-fg-highlighted']"
         :aria-current="item === page ? 'page' : undefined"
         @click="go(item)"
       >
         {{ item }}
       </button>
-      <span v-else class="px-1 text-muted">…</span>
+      <span v-else class="px-1 text-subtle">…</span>
     </template>
     <button
       type="button"
-      class="text-muted hover:text-fg disabled:opacity-50 disabled:cursor-not-allowed"
+      class="text-dimmed hover:bg-fill-hover hover:text-fg-highlighted disabled:pointer-events-none disabled:opacity-45"
       :class="btnBase"
       :disabled="page >= pageCount"
       aria-label="Next page"

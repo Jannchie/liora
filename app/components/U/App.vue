@@ -20,7 +20,7 @@ const iconColorClass: Record<ToastColor, string> = {
   warning: 'text-warning',
   success: 'text-success',
   info: 'text-info',
-  neutral: 'text-muted',
+  neutral: 'text-dimmed',
 }
 </script>
 
@@ -50,12 +50,12 @@ const iconColorClass: Record<ToastColor, string> = {
         <div
           v-for="item in toastStore.items"
           :key="item.id"
-          class="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-lg border border-border-strong bg-default px-3 py-2.5 shadow-md"
+          class="pointer-events-auto flex w-full max-w-sm items-start gap-2.5 rounded-lg border border-border-strong bg-pop px-3 py-2.5 shadow-md"
           role="status"
         >
           <Icon :name="iconFor[item.color]" class="mt-0.5 h-4 w-4 shrink-0" :class="iconColorClass[item.color]" />
           <div class="min-w-0 flex-1 space-y-0.5">
-            <p class="text-[13px] font-medium text-highlighted">
+            <p class="text-[13px] font-medium leading-snug text-highlighted">
               {{ item.title }}
             </p>
             <p v-if="item.description" class="text-xs text-dimmed">
@@ -64,7 +64,7 @@ const iconColorClass: Record<ToastColor, string> = {
           </div>
           <button
             type="button"
-            class="shrink-0 rounded-md p-0.5 text-muted outline-none transition hover:bg-muted hover:text-fg-highlighted focus-visible:shadow-[var(--ring-focus)]"
+            class="shrink-0 rounded-sm p-0.5 text-dimmed outline-none transition-colors hover:bg-fill-hover hover:text-fg-highlighted focus-visible:shadow-[var(--ring-focus)]"
             aria-label="Dismiss"
             @click="toast.remove(item.id)"
           >

@@ -41,8 +41,8 @@ const { t } = useI18n()
 </script>
 
 <template>
-  <!-- A floating control, so it is one of the few surfaces allowed a shadow:
-       frosted like the header, ruled by a strong hairline. -->
+  <!-- A floating control over the photographs: frosted like the header,
+       with the line and soft shadow of a floating layer. -->
   <Transition
     enter-active-class="transition duration-200 ease-out"
     leave-active-class="transition duration-200 ease-in"
@@ -51,17 +51,15 @@ const { t } = useI18n()
     leave-from-class="opacity-100 translate-y-0"
     leave-to-class="opacity-0 translate-y-2"
   >
-    <UButton
+    <button
       v-if="visible"
       type="button"
-      icon="jannchie:arrow-up"
-      size="lg"
-      color="neutral"
-      variant="outline"
-      square
-      class="wire-bar fixed bottom-6 right-6 z-40 text-highlighted shadow-md"
+      class="bar-frosted fixed bottom-6 right-6 z-40 flex h-10 w-10 items-center justify-center rounded-full border border-border-strong text-muted shadow-md outline-none transition-colors [--bar-ground:var(--color-pop)] hover:text-fg-highlighted focus-visible:shadow-[var(--ring-focus)]"
       :aria-label="t('common.actions.backToTop')"
+      :title="t('common.actions.backToTop')"
       @click="scrollToTop"
-    />
+    >
+      <Icon name="jannchie:arrow-up" class="h-[18px] w-[18px]" />
+    </button>
   </Transition>
 </template>

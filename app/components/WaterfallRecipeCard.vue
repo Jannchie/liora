@@ -102,12 +102,12 @@ function buildPath(samples: RecipeCurvePoint[]): string {
   <!--
     One section of the viewer's info column. The head carries the caption and
     the badges; settings follow as key / value rows, then the tone curve, the
-    masks and the slider groups as sub-blocks split by full-width hairlines
-    rather than nested cards. A panel switched off in the editor keeps its
+    masks and the slider groups as sub-blocks, each under its own small
+    label rather than in nested cards. A panel switched off in the editor keeps its
     values but is dimmed and tagged, the way the editor shows it.
   -->
-  <section class="border-b border-border">
-    <div class="space-y-3 px-5 pb-3 pt-4">
+  <section class="pb-2 pt-4">
+    <div class="space-y-2.5 px-5 pb-2">
       <p class="label-caption flex items-center gap-1.5 text-dimmed">
         <Icon name="jannchie:sliders" class="h-3.5 w-3.5" />
         <span>{{ title }}</span>
@@ -116,7 +116,7 @@ function buildPath(samples: RecipeCurvePoint[]): string {
         <span
           v-for="badge in badges"
           :key="badge"
-          class="inline-flex items-center rounded-full bg-muted px-2 py-px text-xs leading-5 text-highlighted"
+          class="inline-flex items-center rounded-full bg-fill px-2 py-px text-xs leading-5 text-highlighted"
         >
           {{ badge }}
         </span>
@@ -127,7 +127,7 @@ function buildPath(samples: RecipeCurvePoint[]): string {
         <dt class="meta-key">
           <span class="truncate">{{ fact.label }}</span>
         </dt>
-        <dd class="meta-value flex items-start justify-between gap-2 text-xs">
+        <dd class="meta-value flex items-start justify-between gap-2 text-[13px]">
           <span class="min-w-0" :class="fact.bypassed ? 'line-through' : undefined">{{ fact.value }}</span>
           <span v-if="fact.bypassed" class="recipe-off">{{ t('gallery.llr.bypassed') }}</span>
         </dd>
@@ -135,7 +135,7 @@ function buildPath(samples: RecipeCurvePoint[]): string {
     </dl>
     <div
       v-if="toneCurveChannels.length > 0"
-      class="space-y-2 border-t border-border px-5 py-3"
+      class="space-y-2 px-5 py-2.5"
       :class="toneCurveBypassed ? 'opacity-50' : undefined"
     >
       <div class="label-caption-sm flex items-center justify-between text-dimmed">
@@ -145,14 +145,14 @@ function buildPath(samples: RecipeCurvePoint[]): string {
       </div>
       <svg
         viewBox="0 0 255 255"
-        class="aspect-square w-full max-w-48 overflow-visible rounded-md border border-border bg-muted"
+        class="aspect-square w-full max-w-48 overflow-visible rounded-md bg-fill"
         role="img"
         :aria-label="t('gallery.metadata.toneCurve')"
       >
         <path
           d="M63.75 0 V255 M127.5 0 V255 M191.25 0 V255 M0 63.75 H255 M0 127.5 H255 M0 191.25 H255"
           stroke="currentColor"
-          class="text-border"
+          class="text-border-strong"
           stroke-width="1"
           vector-effect="non-scaling-stroke"
           fill="none"
@@ -184,7 +184,7 @@ function buildPath(samples: RecipeCurvePoint[]): string {
             :cy="255 - point.y"
             r="4"
             :fill="channel.color"
-            stroke="var(--color-muted)"
+            stroke="var(--color-default)"
             stroke-width="1.5"
             vector-effect="non-scaling-stroke"
           />
@@ -204,7 +204,7 @@ function buildPath(samples: RecipeCurvePoint[]): string {
     <div
       v-for="(mask, maskIndex) in masks"
       :key="mask.key"
-      class="space-y-2 border-t border-border px-5 py-3"
+      class="space-y-2 px-5 py-2.5"
       :class="mask.disabled || masksBypassed ? 'opacity-50' : undefined"
     >
       <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
@@ -242,7 +242,7 @@ function buildPath(samples: RecipeCurvePoint[]): string {
     <div
       v-for="group in groups"
       :key="group.key"
-      class="space-y-2 border-t border-border px-5 py-3"
+      class="space-y-2 px-5 py-2.5"
       :class="group.bypassed ? 'opacity-50' : undefined"
     >
       <div class="flex items-center justify-between gap-2">
@@ -265,13 +265,14 @@ function buildPath(samples: RecipeCurvePoint[]): string {
   flex-shrink: 0;
   align-items: center;
   border-radius: 9999px;
-  padding: 0 0.375rem;
+  padding: 0 0.4375rem;
   font-size: 11px;
-  line-height: 1rem;
+  font-weight: 500;
+  line-height: 1.125rem;
 }
 
 .recipe-tag {
-  border: 1px solid var(--color-border-strong);
+  background: var(--color-fill);
   color: var(--color-fg-muted);
 }
 

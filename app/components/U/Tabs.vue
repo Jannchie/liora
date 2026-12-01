@@ -32,14 +32,13 @@ function setActive(value: V): void {
 }
 
 const tabBaseClass =
-  'inline-flex shrink-0 items-center gap-1.5 text-[13px] transition-colors outline-none focus-visible:shadow-[var(--ring-focus)]'
+  'inline-flex shrink-0 items-center gap-1.5 text-[13px] font-medium transition-colors outline-none focus-visible:shadow-[var(--ring-focus)]'
 </script>
 
 <template>
   <div>
     <div
-      class="flex items-center gap-1 overflow-x-auto overflow-y-hidden"
-      :class="variant === 'pill' ? 'w-fit gap-0.5' : 'gap-0 border-b border-border'"
+      class="flex w-fit max-w-full items-center gap-0.5 overflow-x-auto overflow-y-hidden rounded-[10px] bg-fill p-0.5"
       role="tablist"
     >
       <button
@@ -50,17 +49,8 @@ const tabBaseClass =
         :aria-selected="active === item.value"
         :class="[
           tabBaseClass,
-          variant === 'underline'
-            ? [
-                '-mb-px h-9 border-b px-3',
-                active === item.value
-                  ? 'border-primary text-highlighted'
-                  : 'border-transparent text-dimmed hover:text-fg-highlighted',
-              ]
-            : [
-                'h-7 rounded-md px-2.5',
-                active === item.value ? 'chip-raised' : 'text-dimmed hover:text-fg-highlighted',
-              ],
+          'h-7 rounded-md px-3',
+          active === item.value ? 'chip-raised' : 'text-dimmed hover:text-fg-highlighted',
         ]"
         @click="setActive(item.value)"
       >

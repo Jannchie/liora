@@ -1,35 +1,34 @@
 <script setup lang="ts">
 /*
- * A "section" is a content group headed by an uppercase mono caption,
- * with an optional actions slot on the right.
+ * A block of a page: a small heading row (medium-weight title, optional
+ * actions on the right), then content. Sections are told apart by the
+ * space between them, not by rules.
  *
- * `panel` turns the section into a `.wire-band`: a full-width strip of
- * the page closed by a hairline. Admin pages are a stack of these, so
- * every rule runs edge to edge between the sidebar and the shell's side.
- * Sections nested inside a modal or a card leave it off — the container
- * already draws the frame.
+ * `panel` marks a top-level section of a page; consecutive ones keep a
+ * 2rem gap. Sections nested inside a modal or a card leave it off and take
+ * their spacing from the container.
  *
  * Slots:
  *   - default: section body
  *   - actions: right-aligned controls in the heading row
  */
 defineProps<{
-  /** Main label — uppercase mono caption. */
+  /** Heading of the block. */
   label?: string
-  /** Optional icon glyph inside the label row. */
+  /** Optional icon glyph in front of the heading. */
   icon?: string
-  /** Render as a full-width ruled band. */
+  /** A top-level section of a page. */
   panel?: boolean
 }>()
 </script>
 
 <template>
-  <section :class="panel ? 'wire-band space-y-4' : 'space-y-3'">
-    <header class="flex min-h-7 flex-wrap items-center justify-between gap-3">
-      <span class="label-caption flex shrink-0 items-center gap-2">
-        <Icon v-if="icon" :name="icon" class="h-3.5 w-3.5" />
+  <section :class="panel ? 'section' : ''">
+    <header class="section-head">
+      <h2 class="section-title">
+        <Icon v-if="icon" :name="icon" class="h-4 w-4 shrink-0 text-dimmed" />
         <span>{{ label }}</span>
-      </span>
+      </h2>
       <div v-if="$slots.actions" class="flex shrink-0 flex-wrap items-center gap-1">
         <slot name="actions" />
       </div>

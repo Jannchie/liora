@@ -95,7 +95,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div v-if="errorMessage" class="wire-band">
+  <div v-if="errorMessage" class="px-4 py-4 sm:px-6">
     <UAlert color="error" variant="soft" :title="t('series.list.loadFailed')" :description="errorMessage">
       <template #actions>
         <UButton size="sm" color="error" variant="soft" icon="jannchie:refresh" @click="emit('retry')">
@@ -106,43 +106,41 @@ onMounted(() => {
   </div>
 
   <!--
-    Series are cells of one hairline grid, like the icons site's glyph
-    grid: each cell draws only its right and bottom rule, and the grid
-    pulls 1px into the shell's right edge so the last column's rule lands
-    on the shell's own line instead of doubling it.
+    A grid of cover cards with no rules: a card is its cover and a caption,
+    and takes a quiet fill under the pointer. The grid pulls out by the
+    cards' padding so the covers line up with the page gutter.
   -->
   <div
     v-else-if="pending"
-    class="-mr-px grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4"
+    class="grid grid-cols-1 gap-x-1 gap-y-2 px-2 pb-12 sm:grid-cols-2 sm:px-4 lg:grid-cols-3 2xl:grid-cols-4"
     aria-hidden="true"
   >
-    <div v-for="i in SKELETON_COUNT" :key="i" class="border-b border-r border-border">
-      <USkeleton class="aspect-[3/2] w-full rounded-none" />
-      <div class="space-y-2 border-t border-border px-4 pb-5 pt-3.5 sm:px-5">
+    <div v-for="i in SKELETON_COUNT" :key="i" class="p-2">
+      <USkeleton class="aspect-[3/2] w-full rounded-md" />
+      <div class="space-y-2 px-0.5 pt-3">
         <USkeleton class="h-4 w-2/3" />
         <USkeleton class="h-3 w-full" />
-        <USkeleton class="h-3 w-1/4" />
       </div>
     </div>
   </div>
 
-  <div v-else-if="!hasSeries" class="border-b border-border px-4 py-20 text-center text-[13px] text-dimmed">
+  <div v-else-if="!hasSeries" class="empty-state py-24">
     {{ resolvedEmptyText }}
   </div>
 
-  <ul v-else class="-mr-px grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
-    <li v-for="item in seriesList" :key="item.id" class="border-b border-r border-border">
+  <ul v-else class="grid grid-cols-1 gap-x-1 gap-y-2 px-2 pb-12 sm:grid-cols-2 sm:px-4 lg:grid-cols-3 2xl:grid-cols-4">
+    <li v-for="item in seriesList" :key="item.id">
       <NuxtLink
         :to="`/series/${item.slug}`"
-        class="group flex h-full flex-col outline-none transition-colors hover:bg-muted focus-visible:bg-muted"
+        class="group flex h-full flex-col rounded-lg p-2 outline-none transition-colors hover:bg-fill focus-visible:bg-fill"
       >
-        <div class="relative aspect-[3/2] overflow-hidden border-b border-border bg-muted">
+        <div class="relative aspect-[3/2] overflow-hidden rounded-md bg-fill">
           <template v-if="resolveCover(item)">
             <img
               :ref="el => onCoverImageRef(resolveCover(item)!.id, el as Element | null)"
               :src="resolveCoverSrc(resolveCover(item)!)"
               :alt="resolveTitle(item)"
-              class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02]"
+              class="absolute inset-0 h-full w-full object-cover"
               loading="lazy"
               decoding="async"
               @load="markCoverLoaded(resolveCover(item)!.id)"
@@ -152,28 +150,28 @@ onMounted(() => {
               :loaded="isCoverLoaded(resolveCover(item)!.id)"
             />
           </template>
-          <div v-else class="label-caption absolute inset-0 flex items-center justify-center">
-            {{ t('series.list.noCover') }}
+          <div v-else class="absolute inset-0 flex items-center justify-center text-subtle">
+            <Icon name="jannchie:image-off" class="h-5 w-5" :aria-label="t('series.list.noCover')" />
           </div>
         </div>
 
-        <div class="flex flex-1 flex-col px-4 pb-4 pt-3.5 sm:px-5">
-          <h3 class="flex min-w-0 items-baseline gap-2.5">
+        <div class="flex flex-1 flex-col px-0.5 pb-1 pt-2.5">
+          <h3 class="flex min-w-0 items-baseline gap-2">
             <span
-              class="truncate text-[14px] font-semibold tracking-[-0.01em]"
+              class="truncate text-sm font-medium"
               :class="isUncategorized(item) ? 'text-muted' : 'text-highlighted'"
               >{{ resolveTitle(item) }}</span
             >
             <small
-              class="shrink-0 num-tabular text-xs font-normal text-dimmed"
+              class="shrink-0 num-tabular text-[13px] font-normal text-dimmed"
               :title="t('series.list.count', { count: item.fileCount })"
               >{{ item.fileCount }}</small
             >
           </h3>
-          <p v-if="resolveDescription(item)" class="mt-1 line-clamp-2 text-[13px] leading-relaxed text-dimmed">
+          <p v-if="resolveDescription(item)" class="mt-0.5 line-clamp-2 text-[13px] leading-snug text-dimmed">
             {{ resolveDescription(item) }}
           </p>
-          <p v-if="formatDate(item.updatedAt)" class="mt-auto pt-3 num-tabular text-[11.5px] text-subtle">
+          <p v-if="formatDate(item.updatedAt)" class="mt-auto pt-1.5 num-tabular text-xs text-subtle">
             {{ formatDate(item.updatedAt) }}
           </p>
         </div>

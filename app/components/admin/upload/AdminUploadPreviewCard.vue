@@ -39,11 +39,8 @@ const { t } = useI18n()
 
 <template>
   <div class="space-y-4">
-    <div class="flex min-h-7 items-center justify-between gap-3">
-      <p class="label-caption flex items-center gap-2">
-        <Icon name="jannchie:image" class="h-3.5 w-3.5" />
-        <span>{{ t('admin.upload.sections.preview.title') }}</span>
-      </p>
+    <div class="flex min-h-8 items-center justify-between gap-3">
+      <h2 class="section-title">{{ t('admin.upload.sections.preview.title') }}</h2>
       <UButton
         variant="ghost"
         color="neutral"
@@ -56,9 +53,9 @@ const { t } = useI18n()
       </UButton>
     </div>
 
-    <!-- Sunken well framed by a hairline; the photo itself stays square. -->
+    <!-- A filled well; the photo sits in it uncropped. -->
     <div
-      class="flex w-full cursor-pointer items-center justify-center overflow-hidden border border-border bg-muted outline-none transition-colors hover:border-border-strong focus-visible:border-primary"
+      class="flex w-full cursor-pointer items-center justify-center overflow-hidden rounded-md bg-fill outline-none transition-colors hover:bg-fill-hover focus-visible:shadow-[var(--ring-focus)]"
       :style="{ aspectRatio: props.aspectRatioStyle, maxHeight: `${props.previewMaxHeight}px` }"
       role="button"
       tabindex="0"
@@ -81,40 +78,40 @@ const { t } = useI18n()
 
     <dl
       v-if="props.hasSelectedFile || props.hasSelectedVideo"
-      class="grid grid-cols-[auto_1fr] items-baseline gap-x-4 gap-y-1 font-mono text-[11px] num-tabular"
+      class="grid grid-cols-[auto_1fr] items-baseline gap-x-4 gap-y-1 text-xs"
     >
       <template v-if="props.hasSelectedFile">
-        <dt class="label-caption-sm">image</dt>
-        <dd class="truncate text-highlighted">
+        <dt class="label-caption">{{ t('admin.upload.sections.upload.mode.image') }}</dt>
+        <dd class="truncate font-mono text-highlighted">
           {{ props.selectedFileName }} <span class="text-dimmed">· {{ props.selectedFileType || 'image' }}</span>
         </dd>
       </template>
       <template v-if="props.hasSelectedVideo">
-        <dt class="label-caption-sm">video</dt>
-        <dd class="truncate text-highlighted">
+        <dt class="label-caption">{{ t('admin.upload.sections.livePhoto.title') }}</dt>
+        <dd class="truncate font-mono text-highlighted">
           {{ props.selectedVideoName }} <span class="text-dimmed">· {{ props.selectedVideoType || 'video' }}</span>
         </dd>
       </template>
     </dl>
 
     <!-- Live Photo frame picker and upload progress are sub-groups of
-         the same column: a full-width hairline opens each one. -->
-    <div v-if="props.hasSelectedVideo" class="space-y-3 border-t border-border pt-4">
-      <p class="label-caption">
+         the same column. -->
+    <div v-if="props.hasSelectedVideo" class="space-y-3 pt-2">
+      <h2 class="section-title">
         {{ t('admin.upload.sections.livePhoto.title') }}
-      </p>
+      </h2>
       <video
         :ref="props.setVideoElementRef"
         :src="props.videoPreviewUrl"
         :poster="props.previewUrl || undefined"
-        class="max-h-64 w-full border border-border bg-muted object-contain"
+        class="max-h-64 w-full rounded-md bg-fill object-contain"
         muted
         playsinline
         preload="metadata"
         @loadedmetadata="emit('videoMetadataLoaded')"
         @error="emit('videoError')"
       />
-      <div class="flex items-center gap-3 text-[11px] num-tabular">
+      <div class="num-tabular flex items-center gap-3 text-xs">
         <span class="text-highlighted">{{ props.liveFrameTimeLabel }}</span>
         <input
           type="range"
@@ -131,8 +128,7 @@ const { t } = useI18n()
         />
         <span class="text-dimmed">{{ props.liveFrameDurationLabel }}</span>
       </div>
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <span class="text-[13px] text-dimmed">{{ t('admin.upload.sections.livePhoto.frameHint') }}</span>
+      <div class="flex justify-end">
         <UButton
           size="sm"
           type="button"
@@ -147,16 +143,15 @@ const { t } = useI18n()
       </div>
     </div>
 
-    <div v-if="props.isUploading" class="space-y-2.5 border-t border-border pt-4">
-      <div class="flex items-center justify-between gap-2 label-caption">
+    <div v-if="props.isUploading" class="space-y-2.5 pt-2">
+      <div class="flex items-center justify-between gap-2 text-[13px] font-medium text-highlighted">
         <span>{{ t('admin.upload.sections.progress.title') }}</span>
-        <span class="text-highlighted num-tabular">{{ props.uploadProgressPercent.toFixed(1) }}%</span>
+        <span class="num-tabular">{{ props.uploadProgressPercent.toFixed(1) }}%</span>
       </div>
-      <!-- 2px ink fill on a border-strong track, like the icons site's slider. -->
-      <div class="h-0.5 w-full overflow-hidden bg-border-strong">
-        <div class="h-full bg-primary transition-[width]" :style="{ width: `${props.uploadProgressPercent}%` }" />
+      <div class="progress">
+        <div :style="{ width: `${props.uploadProgressPercent}%` }" />
       </div>
-      <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-dimmed num-tabular">
+      <div class="num-tabular flex flex-wrap items-center justify-between gap-2 text-xs text-dimmed">
         <span>
           <span class="text-highlighted">{{ props.uploadedBytesText }}</span>
           <span v-if="props.uploadTotalBytes"> / {{ props.uploadTotalText }}</span>
@@ -168,8 +163,8 @@ const { t } = useI18n()
 </template>
 
 <style scoped>
-/* Frame scrubber: a 2px track, the played part in ink, a small solid
-   dot for the thumb — the same slider as the icons site. */
+/* Frame scrubber: a thin groove, the played part in ink, a small solid
+   dot for the thumb. */
 .frame-slider {
   height: 20px;
   margin: 0;
@@ -187,25 +182,25 @@ const { t } = useI18n()
   outline: none;
 }
 .frame-slider::-webkit-slider-runnable-track {
-  height: 2px;
-  border-radius: 1px;
+  height: 4px;
+  border-radius: 2px;
   background:
     linear-gradient(var(--color-primary), var(--color-primary)) 0 / var(--p, 0%) 100% no-repeat,
-    var(--color-border-strong);
+    var(--color-fill-active);
 }
 .frame-slider::-moz-range-track {
-  height: 2px;
-  border-radius: 1px;
-  background: var(--color-border-strong);
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-fill-active);
 }
 .frame-slider::-moz-range-progress {
-  height: 2px;
-  border-radius: 1px;
+  height: 4px;
+  border-radius: 2px;
   background: var(--color-primary);
 }
 .frame-slider::-webkit-slider-thumb {
-  width: 10px;
-  height: 10px;
+  width: 12px;
+  height: 12px;
   margin-top: -4px;
   border: 0;
   border-radius: 50%;
@@ -214,8 +209,8 @@ const { t } = useI18n()
   appearance: none;
 }
 .frame-slider::-moz-range-thumb {
-  width: 10px;
-  height: 10px;
+  width: 12px;
+  height: 12px;
   border: 0;
   border-radius: 50%;
   background: var(--color-primary);

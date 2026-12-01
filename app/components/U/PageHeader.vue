@@ -1,29 +1,40 @@
 <script setup lang="ts">
 /*
- * Page-level header — the first band of a page: title on the left (the
- * icons site's category heading: 18–20px semibold, tight tracking), an
- * optional description under it, actions on the right. Closed by a
- * hairline like every other band.
+ * Page-level header — one compact row that sticks to the top of the
+ * scrolling panel: the title and an optional count on the left, actions on
+ * the right. The title is small on purpose; weight carries it, not size.
+ *
+ * A `toolbar` slot adds the row under it (search, filters, sort) and makes
+ * both stick together.
  */
 defineProps<{
-  /** Display title (title stack). */
   title?: string
-  /** Optional description below the title (prose). */
-  description?: string
+  /** A count or other secondary fact beside the title. */
+  meta?: string | number
 }>()
 </script>
 
 <template>
-  <header class="wire-band flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-    <div v-if="title || description" class="min-w-0 space-y-1.5">
-      <h1 v-if="title" class="font-title text-xl font-semibold leading-tight tracking-[-0.01em] text-highlighted">
-        {{ title }}
-      </h1>
-      <p v-if="description" class="font-prose max-w-2xl text-[13px] leading-relaxed text-dimmed">
-        {{ description }}
-      </p>
+  <div v-if="$slots.toolbar" class="page-top">
+    <header class="page-header">
+      <div class="flex min-w-0 items-baseline gap-2.5">
+        <h1 v-if="title" class="page-title">{{ title }}</h1>
+        <span v-if="meta !== undefined && meta !== ''" class="page-meta">{{ meta }}</span>
+      </div>
+      <div v-if="$slots.actions" class="flex flex-wrap items-center gap-1.5">
+        <slot name="actions" />
+      </div>
+    </header>
+    <div class="page-toolbar">
+      <slot name="toolbar" />
     </div>
-    <div v-if="$slots.actions" class="flex shrink-0 flex-wrap items-center gap-1.5">
+  </div>
+  <header v-else class="page-header">
+    <div class="flex min-w-0 items-baseline gap-2.5">
+      <h1 v-if="title" class="page-title">{{ title }}</h1>
+      <span v-if="meta !== undefined && meta !== ''" class="page-meta">{{ meta }}</span>
+    </div>
+    <div v-if="$slots.actions" class="flex flex-wrap items-center gap-1.5">
       <slot name="actions" />
     </div>
   </header>

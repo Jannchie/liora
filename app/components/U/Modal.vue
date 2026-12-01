@@ -103,13 +103,13 @@ const sizeWidth: Record<NonNullable<typeof props.size>, string> = {
 }
 
 const contentClass = computed(() => {
-  // Overlays are the one place elevation is allowed; the strong hairline
-  // keeps the dialog's edge crisp against a dark backdrop too.
-  const base = 'relative bg-panel text-foreground shadow-overlay'
+  // A dialog stands apart by the pop fill and a line one step stronger than
+  // structure; the shadow only helps in light mode.
+  const base = 'relative bg-pop text-foreground shadow-overlay'
   if (props.fullscreen) {
     return `${base} h-full w-full overflow-hidden`
   }
-  return `${base} w-full rounded-[10px] border border-border-strong ${sizeWidth[props.size]} ${props.scrollable ? 'max-h-[90vh] overflow-auto' : ''}`
+  return `${base} w-full rounded-lg border border-border-strong ${sizeWidth[props.size]} ${props.scrollable ? 'max-h-[90dvh] overflow-auto' : ''}`
 })
 </script>
 
@@ -124,7 +124,7 @@ const contentClass = computed(() => {
       leave-to-class="opacity-0"
     >
       <div v-if="open">
-        <div class="fixed inset-0 z-[70] bg-black/35 backdrop-blur-[2px]" :class="ui?.overlay" @click="close" />
+        <div class="fixed inset-0 z-[70] bg-scrim" :class="ui?.overlay" @click="close" />
         <div
           :class="[wrapperClass, ui?.wrapper]"
           role="dialog"
@@ -134,29 +134,26 @@ const contentClass = computed(() => {
         >
           <slot name="content" :close="close" :title="title" :description="description">
             <div :class="[contentClass, ui?.content]" @click.stop>
-              <header
-                v-if="title || description"
-                class="flex items-start justify-between gap-3 border-b border-border px-5 py-4"
-              >
-                <div class="space-y-1">
-                  <h3 v-if="title" class="text-[15px] font-semibold tracking-[-0.01em] text-highlighted">
+              <header v-if="title || description" class="flex items-start justify-between gap-3 py-3 pl-5 pr-3">
+                <div class="min-w-0 space-y-0.5 py-1">
+                  <h3 v-if="title" class="text-[15px] font-medium leading-snug tracking-[-0.012em] text-highlighted">
                     {{ title }}
                   </h3>
-                  <p v-if="description" class="text-xs text-dimmed">
+                  <p v-if="description" class="text-[13px] text-dimmed">
                     {{ description }}
                   </p>
                 </div>
                 <button
                   v-if="closable"
                   type="button"
-                  class="rounded-md p-1 text-muted outline-none transition hover:bg-muted hover:text-fg-highlighted focus-visible:shadow-[var(--ring-focus)]"
+                  class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-dimmed outline-none transition-colors hover:bg-fill-hover hover:text-fg-highlighted focus-visible:shadow-[var(--ring-focus)]"
                   aria-label="Close"
                   @click="close"
                 >
                   <Icon name="jannchie:x" class="h-4 w-4" />
                 </button>
               </header>
-              <div class="px-5 py-5">
+              <div :class="title || description ? 'px-5 pb-5 pt-1' : 'p-5'">
                 <slot />
               </div>
             </div>

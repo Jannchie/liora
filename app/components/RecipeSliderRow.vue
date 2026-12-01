@@ -60,8 +60,8 @@ const formattedValue = computed<string>(() => {
 
 <template>
   <div class="grid gap-1">
-    <div class="flex items-center justify-between gap-3 text-xs">
-      <span class="min-w-0 truncate text-default">{{ item.label }}</span>
+    <div class="flex items-center justify-between gap-3 text-[13px]">
+      <span class="min-w-0 truncate text-muted">{{ item.label }}</span>
       <span class="num-tabular inline-flex shrink-0 items-center gap-1.5 text-highlighted">
         <span
           v-if="markerColor"
@@ -78,7 +78,7 @@ const formattedValue = computed<string>(() => {
         :style="{ left: `${position.toFixed(4)}%` }"
       />
     </div>
-    <div v-else class="relative h-0.5 bg-border-strong">
+    <div v-else class="relative h-0.5 rounded-full bg-fill-active">
       <div
         v-if="zeroCentered"
         class="pointer-events-none absolute -top-0.5 -bottom-0.5 left-1/2 w-px -translate-x-1/2 bg-fg-dimmed"

@@ -139,23 +139,15 @@ const paginatedFiles = computed<FileRow[]>(() => {
     cameraSummary: [file.metadata.cameraModel, file.metadata.lensModel].filter(Boolean).join(' · '),
   }))
 })
-const recordCountText = computed(() => t('common.labels.recordCount', { count: totalFiles.value }))
 const paginationText = computed(() =>
   t('common.labels.pageIndicator', { page: page.value, pageCount: pageCount.value }),
 )
 const tableEmptyText = computed(() => t('admin.files.table.empty'))
 const untitledLabel = computed(() => t('common.labels.untitled'))
 const unknownLabel = computed(() => t('common.labels.unknown'))
-/*
- * The table runs edge to edge in its band, so the first and last cells
- * take the band's gutter (16px, 32px from sm) and the row hairlines meet
- * the sidebar and shell lines.
- */
-const tableGutter = 'first:pl-4 last:pr-4 sm:first:pl-8 sm:last:pr-8'
 const tableUi = {
-  wrapper: 'overflow-x-auto',
-  th: tableGutter,
-  td: `align-middle whitespace-normal break-words ${tableGutter}`,
+  wrapper: '-mx-3 overflow-x-auto',
+  td: 'align-middle whitespace-normal break-words',
 }
 interface DepthBatchSummary {
   total: number
@@ -212,7 +204,13 @@ watch(
 const tableColumns = computed(() => [
   { id: 'select', header: t('admin.files.table.headers.select'), accessorFn: (row: FileResponse) => row.id },
   { id: 'preview', header: t('admin.files.table.headers.preview'), accessorFn: (row: FileResponse) => row.imageUrl },
-  { id: 'file', header: t('admin.files.table.headers.file'), accessorFn: (row: FileResponse) => row.originalName },
+  // The one column that gives: it takes what the others leave and truncates.
+  {
+    id: 'file',
+    header: t('admin.files.table.headers.file'),
+    accessorFn: (row: FileResponse) => row.originalName,
+    class: 'w-full min-w-56 max-w-0',
+  },
   {
     id: 'captureTime',
     header: t('admin.files.table.headers.captureTime'),
@@ -883,8 +881,8 @@ watch(fetchError, value => {
 </script>
 
 <template>
-  <div>
-    <UPageHeader :title="t('admin.files.title')">
+  <div class="page">
+    <UPageHeader :title="t('admin.files.title')" :meta="totalFiles">
       <template #actions>
         <UButton
           color="neutral"
@@ -908,88 +906,85 @@ watch(fetchError, value => {
         >
           {{ depthBatchLabel }}
         </UButton>
-        <UButton color="primary" size="sm" :loading="isLoading" icon="jannchie:refresh" @click="handleRefresh">
+        <UButton
+          color="neutral"
+          variant="soft"
+          size="sm"
+          :loading="isLoading"
+          icon="jannchie:refresh"
+          @click="handleRefresh"
+        >
           {{ t('admin.files.actions.refresh') }}
         </UButton>
       </template>
+      <!-- Filters on the left; once rows are ticked, what can be done with
+           them takes the far end of the same row. -->
+      <template #toolbar>
+        <div class="segmented" role="group" :aria-label="t('admin.files.filter.label')">
+          <button
+            type="button"
+            class="segmented__option"
+            :aria-pressed="fileFilter === 'all'"
+            @click="setFileFilter('all')"
+          >
+            {{ t('admin.files.filter.all') }}
+          </button>
+          <button
+            type="button"
+            class="segmented__option"
+            :aria-pressed="fileFilter === 'missing-location'"
+            @click="setFileFilter('missing-location')"
+          >
+            {{ t('admin.files.filter.missingLocation') }}
+            <span class="segmented__count">{{ missingLocationCount }}</span>
+          </button>
+        </div>
+        <div v-if="selectedCount > 0" class="ml-auto flex flex-wrap items-center gap-1.5">
+          <span class="num-tabular mr-1 text-[13px] font-medium text-highlighted">
+            {{ t('admin.files.bulk.selected', { count: selectedCount }) }}
+          </span>
+          <UButton size="sm" color="neutral" variant="soft" icon="jannchie:edit" @click="openBulkMetadataModal">
+            {{ t('admin.files.bulk.editMetadata') }}
+          </UButton>
+          <UButton size="sm" color="neutral" variant="soft" icon="jannchie:upload" @click="openBulkSeriesModal">
+            {{ t('admin.files.bulk.addToSeries') }}
+          </UButton>
+          <UButton
+            size="sm"
+            color="neutral"
+            variant="ghost"
+            square
+            icon="jannchie:x"
+            :aria-label="t('admin.files.bulk.clearSelection')"
+            :title="t('admin.files.bulk.clearSelection')"
+            @click="clearSelection"
+          />
+        </div>
+      </template>
     </UPageHeader>
 
-    <!-- Batch depth progress: its own band, a 2px ink-on-hairline track. -->
-    <section v-if="showBatchProgress" class="wire-band space-y-2.5">
-      <div class="label-caption flex items-center justify-between gap-2">
-        <span class="flex items-center gap-1.5">
-          <Icon name="jannchie:layers" class="h-3.5 w-3.5" />
-          <span>{{ t('admin.files.batch.title') }}</span>
-        </span>
-        <span class="num-tabular">{{ batchProgressPercent.toFixed(1) }}%</span>
-      </div>
-      <div class="h-0.5 w-full overflow-hidden bg-border-strong">
-        <div class="h-full bg-primary transition-all" :style="{ width: `${batchProgressPercent}%` }" />
-      </div>
-      <div class="num-tabular flex flex-wrap items-center justify-between gap-2 text-xs text-dimmed">
-        <span>{{ batchProgressLabel }}</span>
-        <span>{{ batchProgressSummary }}</span>
-      </div>
-    </section>
-
-    <!--
-      The list band carries no padding of its own: the toolbar, the table
-      and the pager are strips that each draw their own gutter (16/32px,
-      the band's), so the table's row hairlines run from the sidebar's
-      line to the shell's edge.
-    -->
-    <section class="border-b border-border">
-      <header
-        class="flex min-h-12 flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-2.5 sm:px-8"
-      >
-        <span class="label-caption flex shrink-0 items-center gap-2">
-          <Icon name="jannchie:table" class="h-3.5 w-3.5" />
-          <span>{{ t('admin.files.section.title') }}</span>
-        </span>
-        <div class="flex flex-wrap items-center gap-3">
-          <div class="flex items-center gap-1" role="group" :aria-label="t('admin.files.filter.label')">
-            <UButton
-              size="xs"
-              color="neutral"
-              :variant="fileFilter === 'all' ? 'soft' : 'ghost'"
-              :aria-pressed="fileFilter === 'all'"
-              @click="setFileFilter('all')"
-            >
-              {{ t('admin.files.filter.all') }}
-            </UButton>
-            <UButton
-              size="xs"
-              color="neutral"
-              :variant="fileFilter === 'missing-location' ? 'soft' : 'ghost'"
-              icon="jannchie:map-pin-search"
-              :aria-pressed="fileFilter === 'missing-location'"
-              @click="setFileFilter('missing-location')"
-            >
-              {{ t('admin.files.filter.missingLocation') }}
-              <span class="num-tabular text-dimmed">{{ missingLocationCount }}</span>
-            </UButton>
-          </div>
-          <span class="num-tabular text-xs text-dimmed">{{ recordCountText }}</span>
+    <div class="page-body">
+      <!-- Batch depth progress: a card above the list while a run is going. -->
+      <section v-if="showBatchProgress" class="surface-card mb-4 space-y-2.5 px-4 py-3.5">
+        <div class="flex items-center justify-between gap-2 text-[13px] font-medium text-highlighted">
+          <span class="flex items-center gap-2">
+            <Icon name="jannchie:layers" class="h-4 w-4 text-dimmed" />
+            <span>{{ t('admin.files.batch.title') }}</span>
+          </span>
+          <span class="num-tabular">{{ batchProgressPercent.toFixed(1) }}%</span>
         </div>
-      </header>
-      <!-- Selection strip: a neutral sunken bar, not a coloured banner. -->
-      <div
-        v-if="selectedCount > 0"
-        class="flex flex-wrap items-center gap-2 border-b border-border bg-muted px-4 py-2 sm:px-8"
-      >
-        <span class="num-tabular mr-2 text-xs text-highlighted">
-          {{ t('admin.files.bulk.selected', { count: selectedCount }) }}
-        </span>
-        <UButton size="xs" color="neutral" variant="outline" icon="jannchie:edit" @click="openBulkMetadataModal">
-          {{ t('admin.files.bulk.editMetadata') }}
-        </UButton>
-        <UButton size="xs" color="neutral" variant="outline" icon="jannchie:upload" @click="openBulkSeriesModal">
-          {{ t('admin.files.bulk.addToSeries') }}
-        </UButton>
-        <UButton size="xs" color="neutral" variant="ghost" icon="jannchie:x" @click="clearSelection">
-          {{ t('admin.files.bulk.clearSelection') }}
-        </UButton>
-      </div>
+        <div class="progress">
+          <div :style="{ width: `${batchProgressPercent}%` }" />
+        </div>
+        <div class="num-tabular flex flex-wrap items-center justify-between gap-2 text-xs text-dimmed">
+          <span>{{ batchProgressLabel }}</span>
+          <span>{{ batchProgressSummary }}</span>
+        </div>
+      </section>
+
+      <!-- The table pulls out by its cell padding, so the text of the first
+           column starts on the page edge and a hovered row's fill reaches
+           just past it. -->
       <UTable :columns="tableColumns" :data="paginatedFiles" :loading="isLoading" :empty="tableEmptyText" :ui="tableUi">
         <template #select-header>
           <div class="flex items-center">
@@ -1006,7 +1001,7 @@ watch(fetchError, value => {
         <template #file-header>
           <button
             type="button"
-            class="flex items-center gap-1 text-left uppercase transition-colors hover:text-fg-highlighted"
+            class="flex items-center gap-1 text-left transition-colors hover:text-fg-highlighted"
             :aria-sort="resolveAriaSort('id')"
             @click="handleSort('id')"
           >
@@ -1017,7 +1012,7 @@ watch(fetchError, value => {
         <template #captureTime-header>
           <button
             type="button"
-            class="flex items-center gap-1 text-left uppercase transition-colors hover:text-fg-highlighted"
+            class="flex items-center gap-1 text-left transition-colors hover:text-fg-highlighted"
             :aria-sort="resolveAriaSort('captureTime')"
             @click="handleSort('captureTime')"
           >
@@ -1028,7 +1023,7 @@ watch(fetchError, value => {
         <template #createdAt-header>
           <button
             type="button"
-            class="flex items-center gap-1 text-left uppercase transition-colors hover:text-fg-highlighted"
+            class="flex items-center gap-1 text-left transition-colors hover:text-fg-highlighted"
             :aria-sort="resolveAriaSort('createdAt')"
             @click="handleSort('createdAt')"
           >
@@ -1048,8 +1043,8 @@ watch(fetchError, value => {
           </div>
         </template>
         <template #preview-cell="{ row }">
-          <!-- Square, square-cornered thumbnail on a sunken well. -->
-          <div class="flex h-14 w-14 items-center justify-center overflow-hidden rounded-none bg-muted">
+          <!-- A thumbnail in a row is chrome: a small rounded tile. -->
+          <div class="thumb-tile h-10 w-10">
             <div v-if="row.original.metadata.recompose" class="relative" :style="resolveFramedThumbStyle(row.original)">
               <RecomposeFrame :params="row.original.metadata.recompose">
                 <img
@@ -1079,55 +1074,64 @@ watch(fetchError, value => {
             is a caption the photographer may or may not have written.
           -->
         <template #file-cell="{ row }">
-          <div class="min-w-0 space-y-1">
+          <div class="min-w-0">
             <div class="flex min-w-0 items-baseline gap-2">
               <span class="num-tabular shrink-0 font-mono text-xs text-dimmed">#{{ row.original.id }}</span>
-              <span class="truncate font-mono text-xs text-toned">{{ row.original.originalName }}</span>
+              <span class="truncate font-mono text-[13px] text-highlighted">{{ row.original.originalName }}</span>
             </div>
-            <p v-if="row.original.title" class="truncate text-[13px] text-foreground">
-              {{ row.original.title }}
-            </p>
-            <p v-if="row.original.cameraSummary" class="truncate text-xs text-dimmed">
-              {{ row.original.cameraSummary }}
+            <p
+              v-if="row.original.title || row.original.cameraSummary"
+              class="mt-0.5 flex min-w-0 items-baseline gap-2 text-[13px] text-dimmed"
+            >
+              <span v-if="row.original.title" class="truncate text-toned">{{ row.original.title }}</span>
+              <span v-if="row.original.cameraSummary" class="truncate">{{ row.original.cameraSummary }}</span>
             </p>
           </div>
         </template>
         <template #captureTime-cell="{ row }">
-          <span class="num-tabular whitespace-nowrap text-xs text-muted">
+          <span class="num-tabular whitespace-nowrap text-[13px] text-muted">
             {{ formatDateTime(row.original.metadata.captureTime || row.original.createdAt) || unknownLabel }}
           </span>
         </template>
         <template #createdAt-cell="{ row }">
-          <span class="num-tabular whitespace-nowrap text-xs text-dimmed">
+          <span class="num-tabular whitespace-nowrap text-[13px] text-dimmed">
             {{ formatDateTime(row.original.createdAt) }}
           </span>
         </template>
         <template #actions-cell="{ row }">
-          <div class="flex flex-wrap items-center justify-end gap-1">
-            <UButton size="xs" variant="ghost" color="neutral" icon="jannchie:edit" @click="openEdit(row.original)">
-              {{ t('common.actions.edit') }}
-            </UButton>
+          <div class="flex items-center justify-end gap-0.5">
             <UButton
-              size="xs"
+              size="sm"
               variant="ghost"
-              color="error"
+              color="neutral"
+              icon="jannchie:edit"
+              square
+              :aria-label="t('common.actions.edit')"
+              :title="t('common.actions.edit')"
+              @click="openEdit(row.original)"
+            />
+            <UButton
+              size="sm"
+              variant="ghost"
+              color="neutral"
+              class="hover:text-error"
               :loading="deletingId === row.original.id"
               icon="jannchie:trash"
               :aria-label="t('common.actions.delete')"
+              :title="t('common.actions.delete')"
               square
               @click="openDelete(row.original)"
             />
           </div>
         </template>
       </UTable>
-      <!-- The last row's hairline is the pager strip's top edge. -->
-      <div class="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-8">
-        <div class="num-tabular text-xs text-dimmed">
+      <div class="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div class="num-tabular text-[13px] text-dimmed">
           {{ paginationText }}
         </div>
         <UPagination v-model:page="page" :items-per-page="pageSize" :total="totalFiles" />
       </div>
-    </section>
+    </div>
 
     <AdminEditModal
       v-model:open="editModalOpen"
@@ -1148,19 +1152,14 @@ watch(fetchError, value => {
       @generate-depth="handleGenerateDepthFromEdit"
       @recomposed="handleRecomposed"
     />
-    <!--
-      Modal bodies sit inside UModal's px-5 py-5 well; the footers pull
-      out by the same amount (-mx-5 -mb-5) so their top hairline meets
-      the dialog's edges.
-    -->
     <UModal
       v-model:open="deleteModalOpen"
       size="sm"
       :title="t('admin.files.delete.heading')"
       :description="t('admin.files.delete.description')"
     >
-      <dl class="divide-y divide-border rounded-lg border border-border text-[13px]">
-        <div class="grid grid-cols-[6rem_minmax(0,1fr)] items-baseline gap-3 px-3 py-2.5">
+      <dl class="surface-sunken py-1 text-sm">
+        <div class="grid grid-cols-[6rem_minmax(0,1fr)] items-baseline gap-3 px-3 py-1.5">
           <dt class="label-caption">
             {{ t('admin.files.delete.titleLabel') }}
           </dt>
@@ -1168,16 +1167,16 @@ watch(fetchError, value => {
             {{ deleteTarget?.title || untitledLabel }}
           </dd>
         </div>
-        <div class="grid grid-cols-[6rem_minmax(0,1fr)] items-baseline gap-3 px-3 py-2.5">
+        <div class="grid grid-cols-[6rem_minmax(0,1fr)] items-baseline gap-3 px-3 py-1.5">
           <dt class="label-caption">
             {{ t('admin.files.delete.createdAtLabel') }}
           </dt>
-          <dd class="num-tabular text-xs text-toned">
+          <dd class="num-tabular text-[13px] text-toned">
             {{ deleteTarget ? formatDateTime(deleteTarget.createdAt) : '' }}
           </dd>
         </div>
       </dl>
-      <div class="-mx-5 -mb-5 mt-5 flex justify-end gap-2 border-t border-border px-5 py-3">
+      <div class="mt-5 flex justify-end gap-2">
         <UButton variant="ghost" color="neutral" @click="deleteModalOpen = false">
           {{ t('common.actions.cancel') }}
         </UButton>
@@ -1195,16 +1194,15 @@ watch(fetchError, value => {
       :description="t('admin.files.bulk.selected', { count: selectedCount })"
     >
       <UForm :state="bulkMetadataForm" @submit.prevent="saveBulkMetadata">
-        <div class="space-y-3 pb-5">
+        <div class="space-y-1.5 pb-5">
           <p class="label-caption">
             {{ t('admin.files.bulk.fields') }}
           </p>
-          <!-- One ruled grid: cells share edges instead of floating as chips. -->
-          <div class="grid border-t border-l border-border sm:grid-cols-2 lg:grid-cols-3">
+          <div class="-mx-2 grid gap-px sm:grid-cols-2 lg:grid-cols-3">
             <label
               v-for="field in batchEditableFields"
               :key="field.key"
-              class="flex cursor-pointer items-center gap-2 border-r border-b border-border px-3 py-2 text-[13px] text-toned transition-colors hover:bg-muted has-[:checked]:text-highlighted"
+              class="flex h-8 cursor-pointer items-center gap-2 rounded-md px-2 text-sm text-muted transition-colors hover:bg-fill-hover has-[:checked]:text-highlighted"
             >
               <input
                 type="checkbox"
@@ -1226,14 +1224,14 @@ watch(fetchError, value => {
           </div>
         </div>
 
-        <div class="-mx-5 border-t border-border px-5 pt-5">
+        <div>
           <AdminMetadataForm
             v-model:capture-time-local="bulkMetadataCaptureTimeLocal"
             :form="bulkMetadataForm"
             :classify-source="{ imageUrl: '' }"
           />
         </div>
-        <div class="sticky bottom-0 -mx-5 -mb-5 mt-5 flex justify-end gap-2 border-t border-border bg-panel px-5 py-3">
+        <div class="sticky bottom-0 -mx-5 -mb-5 mt-5 flex justify-end gap-2 bg-pop px-5 py-3">
           <UButton variant="ghost" color="neutral" @click="bulkMetadataModalOpen = false">
             {{ t('common.actions.cancel') }}
           </UButton>
@@ -1260,7 +1258,7 @@ watch(fetchError, value => {
           :placeholder="t('admin.files.bulk.seriesPlaceholder')"
         />
       </UFormField>
-      <div class="-mx-5 -mb-5 mt-5 flex justify-end gap-2 border-t border-border px-5 py-3">
+      <div class="mt-5 flex justify-end gap-2">
         <UButton variant="ghost" color="neutral" @click="bulkSeriesModalOpen = false">
           {{ t('common.actions.cancel') }}
         </UButton>

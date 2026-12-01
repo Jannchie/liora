@@ -697,14 +697,9 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <!-- Wireframe anatomy: a stack of full-width bands, no gaps — every
-       rule runs edge to edge between the sidebar and the shell's side. -->
-  <div>
+  <div class="page">
     <UPageHeader :title="t('admin.upload.title')">
       <template #actions>
-        <UButton size="sm" color="primary" icon="jannchie:image-plus" @click="openBatchFileDialog">
-          {{ t('admin.upload.batch.pickFiles') }}
-        </UButton>
         <UButton
           v-if="batchItems.length > 0"
           size="sm"
@@ -714,6 +709,17 @@ onBeforeUnmount(() => {
           @click="clearBatchQueue"
         >
           {{ t('admin.upload.batch.clearQueue') }}
+        </UButton>
+        <!-- The main action only while nothing is being edited; once a file
+             is open, saving it is. -->
+        <UButton
+          size="sm"
+          :color="hasSelection ? 'neutral' : 'primary'"
+          :variant="hasSelection ? 'soft' : 'solid'"
+          icon="jannchie:image-plus"
+          @click="openBatchFileDialog"
+        >
+          {{ t('admin.upload.batch.pickFiles') }}
         </UButton>
       </template>
     </UPageHeader>
@@ -726,179 +732,159 @@ onBeforeUnmount(() => {
       class="hidden"
       @change="handleBatchFilesPicked"
     />
-    <USection v-if="batchItems.length > 0" panel :label="t('admin.upload.batch.title')" icon="jannchie:image-plus">
-      <template #actions>
-        <UButton size="xs" color="neutral" variant="ghost" @click="setAllBatchSelected(true)">
-          {{ t('admin.upload.batch.selectAll') }}
-        </UButton>
-        <UButton size="xs" color="neutral" variant="ghost" @click="setAllBatchSelected(false)">
-          {{ t('admin.upload.batch.selectNone') }}
-        </UButton>
-        <UButton size="xs" color="primary" icon="jannchie:upload" :loading="batchSubmitting" @click="submitBatchUpload">
-          {{ t('admin.upload.batch.startUpload') }}
-        </UButton>
-      </template>
-      <div class="space-y-4">
-        <dl class="flex flex-wrap items-center gap-x-6 gap-y-1 text-xs num-tabular">
-          <div class="flex items-center gap-1.5">
-            <dt class="label-caption">Total</dt>
-            <dd class="text-highlighted">
-              {{ batchItems.length }}
-            </dd>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <dt class="label-caption">Selected</dt>
-            <dd class="text-highlighted">
-              {{ batchSelectedCount }}
-            </dd>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <dt class="label-caption">Pending</dt>
-            <dd class="text-highlighted">
-              {{ batchPendingCount }}
-            </dd>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <dt class="label-caption">Uploading</dt>
-            <dd class="text-highlighted">
-              {{ batchUploadingCount }}
-            </dd>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <dt class="label-caption">Success</dt>
-            <dd class="text-success">
-              {{ batchSuccessCount }}
-            </dd>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <dt class="label-caption">Failed</dt>
-            <dd class="text-error">
-              {{ batchFailedCount }}
-            </dd>
-          </div>
-        </dl>
-        <!-- Shared-edge grid like the icons site: the grid draws the top
-             and left lines, each cell only its right and bottom, so no
-             hairline is ever doubled. -->
-        <div class="grid border-t border-l border-border sm:grid-cols-2 xl:grid-cols-3">
-          <div v-for="item in batchItems" :key="item.id" class="flex flex-col border-r border-b border-border">
-            <div class="relative border-b border-border bg-muted">
-              <img :src="item.previewUrl" :alt="item.file.name" class="aspect-[4/3] w-full object-cover" />
-              <span
-                v-if="item.video"
-                class="absolute left-1.5 top-1.5 bg-default/80 px-1.5 py-0.5 text-[10px] font-medium tracking-wide text-highlighted backdrop-blur"
-              >
-                LIVE
-              </span>
-              <UButton
-                size="xs"
-                color="neutral"
-                variant="ghost"
-                icon="jannchie:x"
-                class="absolute right-1.5 top-1.5 bg-default/80 backdrop-blur"
-                @click="removeBatchItem(item.id)"
-              />
-            </div>
-            <div class="space-y-1.5 px-3 py-2.5">
-              <label class="flex items-center gap-2 text-[13px]">
-                <input v-model="item.selected" type="checkbox" class="h-3.5 w-3.5 accent-primary" />
-                <span class="truncate font-mono text-highlighted">{{ item.file.name }}</span>
-              </label>
-              <div class="flex items-center justify-between text-[11px] text-dimmed num-tabular">
-                <span>{{ item.form.width }} × {{ item.form.height }}</span>
-                <span>{{ formatFileSize(item.file.size + (item.video?.size ?? 0)) }}</span>
-              </div>
-              <p class="text-[11px]" :class="item.status === 'failed' ? 'text-error' : 'text-dimmed'">
-                {{ t(`admin.upload.batch.status.${item.status}`) }}
-                <span v-if="item.errorMessage"> · {{ item.errorMessage }}</span>
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </USection>
 
-    <AdminUploadPickerCard v-show="!hasSelection" :set-file-upload-ref="setFileUploadRef" @pick="ingestPickedFiles" />
-
-    <!-- The editor is one band: a header row closed by a hairline, then
-         preview and metadata side by side, split by a vertical hairline
-         (stacked and split by a horizontal one below xl). -->
-    <UForm v-if="hasSelection" :state="form" class="border-b border-border" @submit.prevent="submit">
-      <div class="wire-band flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div class="min-w-0 space-y-1">
-          <p class="label-caption">
-            {{ t('admin.upload.sections.edit.title') }}
-          </p>
-          <p class="truncate font-mono text-[13px] text-highlighted">
-            {{ displayFileName }}
-          </p>
-          <div
-            v-if="previewChips.length > 0"
-            class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-dimmed num-tabular"
+    <div class="page-body flex flex-col">
+      <USection v-if="batchItems.length > 0" panel :label="t('admin.upload.batch.title')" class="mb-8">
+        <template #actions>
+          <UButton size="sm" color="neutral" variant="ghost" @click="setAllBatchSelected(true)">
+            {{ t('admin.upload.batch.selectAll') }}
+          </UButton>
+          <UButton size="sm" color="neutral" variant="ghost" @click="setAllBatchSelected(false)">
+            {{ t('admin.upload.batch.selectNone') }}
+          </UButton>
+          <UButton
+            size="sm"
+            color="neutral"
+            variant="soft"
+            icon="jannchie:upload"
+            :loading="batchSubmitting"
+            @click="submitBatchUpload"
           >
-            <span
-              v-for="chip in previewChips"
-              :key="`${chip.icon}-${chip.text}`"
-              class="inline-flex items-center gap-1.5"
-            >
-              <Icon :name="chip.icon" class="h-3.5 w-3.5" />
-              <span>{{ chip.text }}</span>
+            {{ t('admin.upload.batch.startUpload') }}
+          </UButton>
+        </template>
+        <div class="space-y-3">
+          <p class="num-tabular flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-dimmed">
+            <span>{{ t('admin.upload.batch.stats.total', { count: batchItems.length }) }}</span>
+            <span>{{ t('admin.upload.batch.stats.selected', { count: batchSelectedCount }) }}</span>
+            <span>{{ t('admin.upload.batch.stats.pending', { count: batchPendingCount }) }}</span>
+            <span>{{ t('admin.upload.batch.stats.uploading', { count: batchUploadingCount }) }}</span>
+            <span :class="batchSuccessCount > 0 ? 'text-success' : ''">
+              {{ t('admin.upload.batch.stats.success', { count: batchSuccessCount }) }}
             </span>
+            <span :class="batchFailedCount > 0 ? 'text-error' : ''">
+              {{ t('admin.upload.batch.stats.failed', { count: batchFailedCount }) }}
+            </span>
+          </p>
+          <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+            <div v-for="item in batchItems" :key="item.id" class="surface-card flex flex-col overflow-hidden">
+              <div class="relative">
+                <img :src="item.previewUrl" :alt="item.file.name" class="aspect-[4/3] w-full object-cover" />
+                <span v-if="item.video" class="chip absolute left-2 top-2 bg-pop text-highlighted">LIVE</span>
+                <span class="absolute right-2 top-2 flex rounded-md bg-pop">
+                  <UButton
+                    size="xs"
+                    color="neutral"
+                    variant="ghost"
+                    square
+                    icon="jannchie:x"
+                    :aria-label="t('common.actions.remove')"
+                    @click="removeBatchItem(item.id)"
+                  />
+                </span>
+              </div>
+              <div class="space-y-1 px-3 py-2.5">
+                <label class="flex items-center gap-2 text-[13px]">
+                  <input v-model="item.selected" type="checkbox" class="h-3.5 w-3.5 accent-primary" />
+                  <span class="truncate font-mono text-highlighted">{{ item.file.name }}</span>
+                </label>
+                <div class="num-tabular flex items-center justify-between text-xs text-dimmed">
+                  <span>{{ item.form.width }} × {{ item.form.height }}</span>
+                  <span>{{ formatFileSize(item.file.size + (item.video?.size ?? 0)) }}</span>
+                </div>
+                <p class="text-xs" :class="item.status === 'failed' ? 'text-error' : 'text-dimmed'">
+                  {{ t(`admin.upload.batch.status.${item.status}`) }}
+                  <span v-if="item.errorMessage"> · {{ item.errorMessage }}</span>
+                </p>
+              </div>
+            </div>
           </div>
         </div>
-        <div class="flex shrink-0 flex-wrap items-center gap-1.5">
-          <UButton variant="ghost" color="neutral" type="button" @click="clearSelectedFile">
-            {{ t('common.actions.cancel') }}
-          </UButton>
-          <UButton color="primary" type="submit" :loading="submitting" :disabled="!selectedFile" icon="jannchie:save">
-            {{ t('admin.upload.actions.save') }}
-          </UButton>
-        </div>
-      </div>
+      </USection>
 
-      <div class="grid divide-y divide-border xl:grid-cols-[minmax(360px,520px)_1fr] xl:divide-x xl:divide-y-0">
-        <div class="min-w-0 px-4 py-6 sm:px-8 sm:py-7">
-          <AdminUploadPreviewCard
-            :preview-max-height="previewMaxHeight"
-            :aspect-ratio-style="aspectRatioStyle"
-            :change-primary-label="changePrimaryLabel"
-            :preview-url="previewUrl"
-            :is-live-mode="isLiveMode"
-            :selected-file-name="selectedFileName"
-            :selected-file-type="selectedFile?.type ?? ''"
-            :has-selected-file="Boolean(selectedFile)"
-            :selected-video-name="selectedVideoName"
-            :selected-video-type="selectedVideo?.type ?? ''"
-            :has-selected-video="Boolean(selectedVideo)"
-            :video-preview-url="videoPreviewUrl"
-            :live-frame-duration-label="liveFrameDurationLabel"
-            :live-frame-time-label="liveFrameTimeLabel"
-            :live-frame-duration="liveFrameDuration"
-            :live-frame-time="liveFrameTime"
-            :live-frame-pending="liveFramePending"
-            :is-uploading="isUploading"
-            :upload-progress-percent="uploadProgressPercent"
-            :uploaded-bytes-text="uploadedBytesText"
-            :upload-total-bytes="uploadTotalBytes"
-            :upload-total-text="uploadTotalText"
-            :upload-speed-text="uploadSpeedText"
-            :set-video-element-ref="setVideoElementRef"
-            @open-file-dialog="openFileDialog"
-            @video-metadata-loaded="handleVideoMetadataLoaded"
-            @video-error="handleVideoError"
-            @frame-input="handleFrameInput"
-            @capture-live-frame="captureLiveFrame"
-          />
+      <AdminUploadPickerCard
+        v-show="!hasSelection"
+        class="flex-1"
+        :set-file-upload-ref="setFileUploadRef"
+        @pick="ingestPickedFiles"
+      />
+
+      <!-- The editor: the file and what can be done with it on one row,
+           then preview and metadata side by side (stacked below xl). -->
+      <UForm v-if="hasSelection" :state="form" @submit.prevent="submit">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div class="min-w-0 space-y-1">
+            <p class="truncate font-mono text-sm text-highlighted">
+              {{ displayFileName }}
+            </p>
+            <div
+              v-if="previewChips.length > 0"
+              class="num-tabular flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-dimmed"
+            >
+              <span
+                v-for="chip in previewChips"
+                :key="`${chip.icon}-${chip.text}`"
+                class="inline-flex items-center gap-1.5"
+              >
+                <Icon :name="chip.icon" class="h-3.5 w-3.5" />
+                <span>{{ chip.text }}</span>
+              </span>
+            </div>
+          </div>
+          <div class="flex shrink-0 flex-wrap items-center gap-1.5">
+            <UButton variant="ghost" color="neutral" type="button" @click="clearSelectedFile">
+              {{ t('common.actions.cancel') }}
+            </UButton>
+            <UButton color="primary" type="submit" :loading="submitting" :disabled="!selectedFile" icon="jannchie:save">
+              {{ t('admin.upload.actions.save') }}
+            </UButton>
+          </div>
         </div>
 
-        <div class="min-w-0 px-4 py-6 sm:px-8 sm:py-7">
-          <AdminUploadMetadataCard
-            v-model:form="formModel"
-            v-model:capture-time-local="captureTimeLocal"
-            :selected-file="selectedFile"
-          />
+        <div class="mt-6 grid gap-x-10 gap-y-8 xl:grid-cols-[minmax(360px,520px)_1fr]">
+          <div class="min-w-0">
+            <AdminUploadPreviewCard
+              :preview-max-height="previewMaxHeight"
+              :aspect-ratio-style="aspectRatioStyle"
+              :change-primary-label="changePrimaryLabel"
+              :preview-url="previewUrl"
+              :is-live-mode="isLiveMode"
+              :selected-file-name="selectedFileName"
+              :selected-file-type="selectedFile?.type ?? ''"
+              :has-selected-file="Boolean(selectedFile)"
+              :selected-video-name="selectedVideoName"
+              :selected-video-type="selectedVideo?.type ?? ''"
+              :has-selected-video="Boolean(selectedVideo)"
+              :video-preview-url="videoPreviewUrl"
+              :live-frame-duration-label="liveFrameDurationLabel"
+              :live-frame-time-label="liveFrameTimeLabel"
+              :live-frame-duration="liveFrameDuration"
+              :live-frame-time="liveFrameTime"
+              :live-frame-pending="liveFramePending"
+              :is-uploading="isUploading"
+              :upload-progress-percent="uploadProgressPercent"
+              :uploaded-bytes-text="uploadedBytesText"
+              :upload-total-bytes="uploadTotalBytes"
+              :upload-total-text="uploadTotalText"
+              :upload-speed-text="uploadSpeedText"
+              :set-video-element-ref="setVideoElementRef"
+              @open-file-dialog="openFileDialog"
+              @video-metadata-loaded="handleVideoMetadataLoaded"
+              @video-error="handleVideoError"
+              @frame-input="handleFrameInput"
+              @capture-live-frame="captureLiveFrame"
+            />
+          </div>
+
+          <div class="min-w-0">
+            <AdminUploadMetadataCard
+              v-model:form="formModel"
+              v-model:capture-time-local="captureTimeLocal"
+              :selected-file="selectedFile"
+            />
+          </div>
         </div>
-      </div>
-    </UForm>
+      </UForm>
+    </div>
   </div>
 </template>

@@ -1,8 +1,7 @@
 <script setup lang="ts">
 /*
- * Card — a hairline frame, no shadow. Header and footer are ruled off
- * with the same hairline as the frame, so a card reads as one wireframe
- * box cut into rows rather than three stacked fills.
+ * Card — a filled box, no line and no shadow. Header, body and footer are
+ * told apart by spacing; the fill alone sets the card off the page.
  */
 defineOptions({ inheritAttrs: false })
 defineProps<{
@@ -12,13 +11,13 @@ defineProps<{
 
 <template>
   <div class="surface-card" :class="[ui?.root, $attrs.class]">
-    <header v-if="$slots.header" class="border-b border-border px-4 py-3" :class="ui?.header">
+    <header v-if="$slots.header" class="px-4 pt-3.5" :class="ui?.header">
       <slot name="header" />
     </header>
-    <div class="px-4 py-4" :class="ui?.body">
+    <div class="px-4 py-3.5" :class="ui?.body">
       <slot />
     </div>
-    <footer v-if="$slots.footer" class="border-t border-border px-4 py-3" :class="ui?.footer">
+    <footer v-if="$slots.footer" class="px-4 pb-3.5" :class="ui?.footer">
       <slot name="footer" />
     </footer>
   </div>

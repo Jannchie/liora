@@ -41,51 +41,24 @@ function goSeries(): void {
 
 <template>
   <!--
-    A single wireframe box in the middle of the page ground: caption row,
-    the status code as the one loud element, the two facts worth knowing
-    as hairline key/value rows, and an action row closing it off.
+    One panel in the middle of the app base: the status code, what went
+    wrong, the path it happened on, and the two ways out.
   -->
-  <div class="flex min-h-screen w-full items-center justify-center bg-bg px-4 py-16 text-default">
-    <section class="w-full max-w-xl overflow-hidden rounded-lg border border-border bg-default">
-      <header class="flex items-center justify-between gap-3 border-b border-border px-5 py-3">
-        <p class="label-caption">
-          {{ t('error.eyebrow') }}
-        </p>
-        <Icon name="jannchie:aperture" class="h-4 w-4 text-dimmed" />
-      </header>
-
-      <div class="px-5 pb-6 pt-7 sm:px-7">
-        <p class="num-tabular text-6xl leading-none tracking-[-0.02em] text-highlighted">
-          {{ statusCode }}
-        </p>
-        <h1 class="mt-5 text-lg font-semibold tracking-[-0.01em] text-highlighted">
-          {{ title }}
-        </h1>
-        <p class="mt-1.5 text-[13px] leading-relaxed text-dimmed">
-          {{ description }}
-        </p>
-      </div>
-
-      <dl class="border-t border-border">
-        <div class="flex items-baseline gap-4 border-b border-border px-5 py-2.5 sm:px-7">
-          <dt class="label-caption w-16 shrink-0">
-            {{ t('error.statusLabel') }}
-          </dt>
-          <dd class="num-tabular text-xs text-toned">
-            {{ statusCode }}
-          </dd>
-        </div>
-        <div class="flex items-baseline gap-4 px-5 py-2.5 sm:px-7">
-          <dt class="label-caption w-16 shrink-0">
-            {{ t('error.pathLabel') }}
-          </dt>
-          <dd class="min-w-0 truncate font-mono text-xs text-toned">
-            {{ path }}
-          </dd>
-        </div>
-      </dl>
-
-      <footer class="flex flex-wrap justify-end gap-2 border-t border-border px-5 py-3">
+  <div class="flex min-h-dvh w-full items-center justify-center bg-bg px-4 py-16 text-default">
+    <section class="w-full max-w-md rounded-lg border border-border bg-default p-6">
+      <p class="num-tabular text-[13px] font-medium text-dimmed">
+        {{ statusCode }}
+      </p>
+      <h1 class="page-title mt-1 whitespace-normal">
+        {{ title }}
+      </h1>
+      <p class="mt-1 text-sm leading-relaxed text-dimmed">
+        {{ description }}
+      </p>
+      <p class="surface-sunken mt-4 truncate px-3 py-2 font-mono text-[13px] text-toned">
+        {{ path }}
+      </p>
+      <footer class="mt-5 flex flex-wrap justify-end gap-2">
         <UButton color="neutral" variant="ghost" @click="goSeries">
           {{ t('error.actions.series') }}
         </UButton>

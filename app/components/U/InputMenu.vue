@@ -138,7 +138,7 @@ onBeforeUnmount(() => {
     <button
       type="button"
       :disabled="disabled"
-      class="field-shell flex min-h-8 w-full cursor-text items-center gap-2 px-3 py-1 text-left text-[13px] outline-none"
+      class="field-shell flex min-h-8 w-full cursor-text items-center gap-2 px-3 py-1 text-left text-sm outline-none"
       :data-open="open || undefined"
       :data-disabled="disabled || undefined"
       @click="openMenu"
@@ -149,7 +149,7 @@ onBeforeUnmount(() => {
           <span
             v-for="item in selectedItems"
             :key="String(readField(item, valueKey))"
-            class="inline-flex items-center gap-1 rounded-sm bg-default py-0.5 pl-1.5 pr-1 text-xs text-highlighted shadow-[inset_0_0_0_1px_var(--color-border-strong)]"
+            class="inline-flex items-center gap-1 rounded-sm bg-fill-active py-0.5 pl-1.5 pr-1 text-xs font-medium text-highlighted"
           >
             {{ readField(item, labelKey) }}
             <button type="button" class="text-dimmed hover:text-fg-highlighted" @click.stop="removeItem(item)">
@@ -187,7 +187,7 @@ onBeforeUnmount(() => {
             v-model="query"
             type="text"
             :placeholder="placeholder"
-            class="h-9 w-full bg-transparent text-[13px] outline-none placeholder:text-fg-subtle"
+            class="h-9 w-full bg-transparent text-sm outline-none placeholder:text-fg-subtle"
             @keydown.escape="open = false"
           />
         </div>

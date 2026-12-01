@@ -67,7 +67,7 @@ function onLoad(ctrl: MapController): void {
 
 <template>
   <div class="space-y-1.5">
-    <div class="h-56 overflow-hidden rounded-md border border-border bg-muted">
+    <div class="h-56 overflow-hidden rounded-md bg-fill">
       <MapView preset="compact" :center="view.center" :zoom="view.zoom" :locale="mapLocale" @load="onLoad">
         <LocationMarker v-if="point" :lng-lat="point" />
         <MapControls :locate="false" />

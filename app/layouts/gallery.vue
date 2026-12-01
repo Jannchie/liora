@@ -425,14 +425,14 @@ defineOgImage('LioraCard', {
 
 <template>
   <!--
-    The public shell: the admin wireframe's centred column with a hairline
-    down each side, widened to the waterfall's 2000px so the photos stay
-    full-bleed inside it. Chrome (header, series heading, grid) is ruled;
-    the photographs carry the colour.
+    The public shell: one quiet ground under a centred column, capped at
+    the waterfall's 2000px so the photos stay full-bleed inside it. No
+    rules: the chrome is told apart by spacing, the photographs carry the
+    colour.
   -->
-  <div class="font-prose min-h-screen w-full bg-bg">
+  <div class="font-prose min-h-screen w-full bg-canvas">
     <AdminGlobalDrop :enabled="isAuthenticated" />
-    <div class="mx-auto min-h-screen w-full max-w-500 border-x border-border bg-default">
+    <div class="mx-auto min-h-screen w-full max-w-500">
       <GalleryHeaderBar
         :title="pageTitle"
         :social-links="headerSocialLinks"
@@ -440,9 +440,9 @@ defineOgImage('LioraCard', {
         :is-authenticated="isAuthenticated"
       />
       <section v-if="showSeriesLanding">
-        <header class="border-b border-border px-4 pb-5 pt-7 sm:px-8">
+        <header class="px-4 pb-3 pt-5 sm:px-6">
           <h2
-            class="flex items-baseline gap-2.5 text-lg font-semibold leading-[1.3] tracking-[-0.01em] text-highlighted"
+            class="flex items-baseline gap-2.5 text-lg font-medium leading-[1.3] tracking-[-0.012em] text-highlighted"
           >
             {{ t('series.list.title') }}
             <small
@@ -451,9 +451,6 @@ defineOgImage('LioraCard', {
               >{{ seriesList.length }}</small
             >
           </h2>
-          <p class="mt-1.5 max-w-xl text-[13px] leading-relaxed text-dimmed">
-            {{ t('series.list.description') }}
-          </p>
         </header>
         <SeriesGrid
           :series-list="seriesList"
@@ -464,7 +461,7 @@ defineOgImage('LioraCard', {
       </section>
 
       <div v-else>
-        <div v-if="fetchError" class="wire-band">
+        <div v-if="fetchError" class="px-4 py-4 sm:px-6">
           <UAlert color="error" variant="soft" :title="alertTitle" :description="alertDescription">
             <template #icon>
               <Icon name="jannchie:alert-circle" class="h-5 w-5" />

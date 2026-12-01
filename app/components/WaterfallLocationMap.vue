@@ -51,7 +51,7 @@ const mapViewUrl = computed(() => (props.photoId ? `/map?photo=${props.photoId}`
 
 <template>
   <!-- A section of the viewer's info column: caption + place, then the map. -->
-  <section class="space-y-3 border-b border-border px-5 py-4">
+  <section class="space-y-2.5 px-5 pb-2 pt-4">
     <div class="flex items-start justify-between gap-2">
       <div class="min-w-0 space-y-1">
         <p class="label-caption flex items-center gap-1.5 text-dimmed">
@@ -59,13 +59,13 @@ const mapViewUrl = computed(() => (props.photoId ? `/map?photo=${props.photoId}`
           <span>{{ t('gallery.map.title') }}</span>
         </p>
         <p
-          class="truncate text-[13px] text-highlighted"
+          class="truncate text-sm text-highlighted"
           :class="locationLabel === formattedCoordinates ? 'num-tabular' : undefined"
           :title="locationLabel"
         >
           {{ locationLabel }}
         </p>
-        <p v-if="locationLabel !== formattedCoordinates" class="truncate num-tabular text-xs text-dimmed">
+        <p v-if="locationLabel !== formattedCoordinates" class="truncate num-tabular text-[13px] text-dimmed">
           {{ formattedCoordinates }}
         </p>
       </div>
@@ -73,7 +73,7 @@ const mapViewUrl = computed(() => (props.photoId ? `/map?photo=${props.photoId}`
         <NuxtLink
           v-if="mapViewUrl"
           :to="mapViewUrl"
-          class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted outline-none transition-colors duration-150 ease-out hover:bg-muted hover:text-fg-highlighted focus-visible:shadow-[var(--ring-focus)]"
+          class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-dimmed outline-none transition-colors hover:bg-fill-hover hover:text-fg-highlighted focus-visible:shadow-[var(--ring-focus)]"
           :title="t('gallery.map.openInMapView')"
           :aria-label="t('gallery.map.openInMapView')"
         >
@@ -83,7 +83,7 @@ const mapViewUrl = computed(() => (props.photoId ? `/map?photo=${props.photoId}`
           :href="externalUrl"
           target="_blank"
           rel="noopener noreferrer"
-          class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted outline-none transition-colors duration-150 ease-out hover:bg-muted hover:text-fg-highlighted focus-visible:shadow-[var(--ring-focus)]"
+          class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-dimmed outline-none transition-colors hover:bg-fill-hover hover:text-fg-highlighted focus-visible:shadow-[var(--ring-focus)]"
           :title="t('gallery.map.openExternal')"
           :aria-label="t('gallery.map.openExternal')"
         >
@@ -91,7 +91,7 @@ const mapViewUrl = computed(() => (props.photoId ? `/map?photo=${props.photoId}`
         </a>
       </div>
     </div>
-    <div class="h-45 overflow-hidden rounded-md border border-border bg-muted" role="region" :aria-label="altText">
+    <div class="h-45 overflow-hidden rounded-md bg-fill" role="region" :aria-label="altText">
       <MapView preset="compact" :center="center" :zoom="10" :locale="mapLocale">
         <LocationMarker :lng-lat="center" pulse />
         <MapControls :locate="false" />

@@ -185,12 +185,10 @@ function handleReset(): void {
 </script>
 
 <template>
-  <div>
-    <UPageHeader :title="t('admin.site.title')" :description="t('admin.site.seoDescription')">
+  <div class="page page--narrow">
+    <UPageHeader :title="t('admin.site.title')">
       <template #actions>
-        <span
-          class="mr-1.5 hidden self-center num-tabular text-xs text-dimmed sm:inline-flex sm:items-center sm:gap-1.5"
-        >
+        <span class="num-tabular mr-1.5 hidden items-center gap-1.5 text-[13px] text-dimmed sm:inline-flex">
           <Icon name="jannchie:clock" class="h-3.5 w-3.5" />
           {{ lastUpdated }}
         </span>
@@ -217,189 +215,191 @@ function handleReset(): void {
       </template>
     </UPageHeader>
 
-    <!-- Page-level alerts live in their own band so the rule rhythm holds. -->
-    <div v-if="settingsError" class="wire-band">
-      <UAlert color="error" variant="soft" :title="toastMessages.loadFailed" :description="settingsError?.message" />
-    </div>
+    <div class="page-body">
+      <UAlert
+        v-if="settingsError"
+        class="mb-6"
+        color="error"
+        variant="soft"
+        :title="toastMessages.loadFailed"
+        :description="settingsError?.message"
+      />
 
-    <USection panel :label="t('admin.site.sections.basic.title')" icon="jannchie:settings">
-      <div class="grid gap-x-6 gap-y-4 sm:grid-cols-2">
-        <UFormField :label="t('admin.site.fields.name.label')" :description="t('admin.site.fields.name.help')">
-          <UInput
-            v-model="form.name"
-            class="w-full"
-            :placeholder="t('admin.site.fields.name.placeholder')"
-            :disabled="saving || loadingSettings"
-          />
-        </UFormField>
-        <UFormField
-          :label="t('admin.site.fields.infoPlacement.label')"
-          :description="t('admin.site.fields.infoPlacement.help')"
-        >
-          <USelect
-            v-model="form.infoPlacement"
-            class="w-full"
-            :items="infoPlacementOptions"
-            :disabled="saving || loadingSettings"
-          />
-        </UFormField>
-        <UFormField :label="t('admin.site.fields.parallax.label')" :description="t('admin.site.fields.parallax.help')">
-          <USelect
-            v-model="parallaxSelection"
-            class="w-full"
-            :items="parallaxOptions"
-            :disabled="saving || loadingSettings"
-          />
-        </UFormField>
-        <UFormField
-          :label="t('admin.site.fields.description.label')"
-          :description="t('admin.site.fields.description.help')"
-          class="sm:col-span-2"
-        >
-          <UTextarea
-            v-model="form.description"
-            class="w-full"
-            :rows="3"
-            :placeholder="t('admin.site.fields.description.placeholder')"
-            :disabled="saving || loadingSettings"
-          />
-        </UFormField>
-        <UFormField
-          :label="t('admin.site.fields.icon.label')"
-          :description="t('admin.site.fields.icon.help')"
-          class="sm:col-span-2"
-        >
-          <div class="flex gap-2">
-            <img
-              :src="resolvedIconPreview"
-              alt="Site icon preview"
-              class="h-9 w-9 shrink-0 self-center rounded-md border border-border bg-white object-contain p-0.5"
-            />
+      <USection panel :label="t('admin.site.sections.basic.title')">
+        <div class="grid gap-x-4 gap-y-4 sm:grid-cols-2">
+          <UFormField :label="t('admin.site.fields.name.label')" class="sm:col-span-2">
             <UInput
-              v-model="form.iconUrl"
-              class="min-w-0 flex-1"
-              :placeholder="t('admin.site.fields.icon.placeholder')"
+              v-model="form.name"
+              class="w-full"
+              :placeholder="t('admin.site.fields.name.placeholder')"
               :disabled="saving || loadingSettings"
             />
-            <UButton
-              color="neutral"
-              variant="outline"
-              :loading="uploadingIcon"
-              :disabled="saving || loadingSettings || uploadingIcon"
-              icon="jannchie:image-plus"
-              class="shrink-0"
-              @click="openIconPicker"
-            >
-              {{ t('admin.site.fields.icon.upload') }}
-            </UButton>
-            <input
-              ref="iconFileInput"
-              type="file"
-              accept="image/png,image/jpeg,image/webp,image/avif,image/svg+xml,image/x-icon,image/vnd.microsoft.icon"
-              class="hidden"
-              @change="handleIconFileChange"
+          </UFormField>
+          <UFormField :label="t('admin.site.fields.description.label')" class="sm:col-span-2">
+            <UTextarea
+              v-model="form.description"
+              class="w-full"
+              :rows="3"
+              :placeholder="t('admin.site.fields.description.placeholder')"
+              :disabled="saving || loadingSettings"
             />
-          </div>
-        </UFormField>
-      </div>
-    </USection>
+          </UFormField>
+          <UFormField :label="t('admin.site.fields.infoPlacement.label')">
+            <USelect
+              v-model="form.infoPlacement"
+              class="w-full"
+              :items="infoPlacementOptions"
+              :disabled="saving || loadingSettings"
+            />
+          </UFormField>
+          <UFormField
+            :label="t('admin.site.fields.parallax.label')"
+            :description="t('admin.site.fields.parallax.help')"
+          >
+            <USelect
+              v-model="parallaxSelection"
+              class="w-full"
+              :items="parallaxOptions"
+              :disabled="saving || loadingSettings"
+            />
+          </UFormField>
+          <UFormField
+            :label="t('admin.site.fields.icon.label')"
+            :description="t('admin.site.fields.icon.help')"
+            class="sm:col-span-2"
+          >
+            <div class="flex gap-2">
+              <img
+                :src="resolvedIconPreview"
+                alt="Site icon preview"
+                class="h-8 w-8 shrink-0 rounded-md bg-white object-contain p-0.5"
+              />
+              <UInput
+                v-model="form.iconUrl"
+                class="min-w-0 flex-1"
+                :placeholder="t('admin.site.fields.icon.placeholder')"
+                :disabled="saving || loadingSettings"
+              />
+              <UButton
+                color="neutral"
+                variant="soft"
+                :loading="uploadingIcon"
+                :disabled="saving || loadingSettings || uploadingIcon"
+                icon="jannchie:image-plus"
+                class="shrink-0"
+                @click="openIconPicker"
+              >
+                {{ t('admin.site.fields.icon.upload') }}
+              </UButton>
+              <input
+                ref="iconFileInput"
+                type="file"
+                accept="image/png,image/jpeg,image/webp,image/avif,image/svg+xml,image/x-icon,image/vnd.microsoft.icon"
+                class="hidden"
+                @change="handleIconFileChange"
+              />
+            </div>
+          </UFormField>
+        </div>
+      </USection>
 
-    <USection panel :label="t('admin.site.fields.customCss.label')" icon="jannchie:code">
-      <UFormField :description="t('admin.site.fields.customCss.help')">
-        <UTextarea
-          v-model="form.customCss"
-          :rows="10"
-          :placeholder="t('admin.site.fields.customCss.placeholder')"
-          :disabled="saving || loadingSettings"
-          class="w-full font-mono text-xs"
-        />
-      </UFormField>
-    </USection>
+      <USection panel :label="t('admin.site.sections.social.title')">
+        <div class="grid gap-x-4 gap-y-4 sm:grid-cols-2">
+          <UFormField label="Homepage">
+            <UInput
+              v-model="form.social.homepage"
+              class="w-full"
+              :placeholder="t('admin.site.fields.homepage.placeholder')"
+              :disabled="saving || loadingSettings"
+              icon="jannchie:home"
+            />
+          </UFormField>
+          <UFormField label="GitHub">
+            <UInput
+              v-model="form.social.github"
+              class="w-full"
+              :placeholder="t('admin.site.fields.github.placeholder')"
+              :disabled="saving || loadingSettings"
+              icon="tabler:brand-github"
+            />
+          </UFormField>
+          <UFormField label="X (Twitter)">
+            <UInput
+              v-model="form.social.twitter"
+              class="w-full"
+              :placeholder="t('admin.site.fields.twitter.placeholder')"
+              :disabled="saving || loadingSettings"
+              icon="tabler:brand-x"
+            />
+          </UFormField>
+          <UFormField label="Instagram">
+            <UInput
+              v-model="form.social.instagram"
+              class="w-full"
+              :placeholder="t('admin.site.fields.instagram.placeholder')"
+              :disabled="saving || loadingSettings"
+              icon="tabler:brand-instagram"
+            />
+          </UFormField>
+          <UFormField label="YouTube">
+            <UInput
+              v-model="form.social.youtube"
+              class="w-full"
+              :placeholder="t('admin.site.fields.youtube.placeholder')"
+              :disabled="saving || loadingSettings"
+              icon="tabler:brand-youtube"
+            />
+          </UFormField>
+          <UFormField label="Bilibili">
+            <UInput
+              v-model="form.social.bilibili"
+              class="w-full"
+              :placeholder="t('admin.site.fields.bilibili.placeholder')"
+              :disabled="saving || loadingSettings"
+              icon="tabler:brand-bilibili"
+            />
+          </UFormField>
+          <UFormField label="TikTok">
+            <UInput
+              v-model="form.social.tiktok"
+              class="w-full"
+              :placeholder="t('admin.site.fields.tiktok.placeholder')"
+              :disabled="saving || loadingSettings"
+              icon="tabler:brand-tiktok"
+            />
+          </UFormField>
+          <UFormField label="LinkedIn">
+            <UInput
+              v-model="form.social.linkedin"
+              class="w-full"
+              :placeholder="t('admin.site.fields.linkedin.placeholder')"
+              :disabled="saving || loadingSettings"
+              icon="tabler:brand-linkedin"
+            />
+          </UFormField>
+          <UFormField label="Weibo">
+            <UInput
+              v-model="form.social.weibo"
+              class="w-full"
+              :placeholder="t('admin.site.fields.weibo.placeholder')"
+              :disabled="saving || loadingSettings"
+              icon="tabler:brand-weibo"
+            />
+          </UFormField>
+        </div>
+      </USection>
 
-    <USection panel :label="t('admin.site.sections.social.title')" icon="jannchie:share">
-      <div class="grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
-        <UFormField label="Homepage">
-          <UInput
-            v-model="form.social.homepage"
-            class="w-full"
-            :placeholder="t('admin.site.fields.homepage.placeholder')"
+      <USection panel :label="t('admin.site.fields.customCss.label')">
+        <UFormField :description="t('admin.site.fields.customCss.help')">
+          <UTextarea
+            v-model="form.customCss"
+            :rows="10"
+            :placeholder="t('admin.site.fields.customCss.placeholder')"
             :disabled="saving || loadingSettings"
-            icon="jannchie:home"
+            class="w-full font-mono text-[13px]"
           />
         </UFormField>
-        <UFormField label="GitHub">
-          <UInput
-            v-model="form.social.github"
-            class="w-full"
-            :placeholder="t('admin.site.fields.github.placeholder')"
-            :disabled="saving || loadingSettings"
-            icon="tabler:brand-github"
-          />
-        </UFormField>
-        <UFormField label="X (Twitter)">
-          <UInput
-            v-model="form.social.twitter"
-            class="w-full"
-            :placeholder="t('admin.site.fields.twitter.placeholder')"
-            :disabled="saving || loadingSettings"
-            icon="tabler:brand-x"
-          />
-        </UFormField>
-        <UFormField label="Instagram">
-          <UInput
-            v-model="form.social.instagram"
-            class="w-full"
-            :placeholder="t('admin.site.fields.instagram.placeholder')"
-            :disabled="saving || loadingSettings"
-            icon="tabler:brand-instagram"
-          />
-        </UFormField>
-        <UFormField label="YouTube">
-          <UInput
-            v-model="form.social.youtube"
-            class="w-full"
-            :placeholder="t('admin.site.fields.youtube.placeholder')"
-            :disabled="saving || loadingSettings"
-            icon="tabler:brand-youtube"
-          />
-        </UFormField>
-        <UFormField label="Bilibili">
-          <UInput
-            v-model="form.social.bilibili"
-            class="w-full"
-            :placeholder="t('admin.site.fields.bilibili.placeholder')"
-            :disabled="saving || loadingSettings"
-            icon="tabler:brand-bilibili"
-          />
-        </UFormField>
-        <UFormField label="TikTok">
-          <UInput
-            v-model="form.social.tiktok"
-            class="w-full"
-            :placeholder="t('admin.site.fields.tiktok.placeholder')"
-            :disabled="saving || loadingSettings"
-            icon="tabler:brand-tiktok"
-          />
-        </UFormField>
-        <UFormField label="LinkedIn">
-          <UInput
-            v-model="form.social.linkedin"
-            class="w-full"
-            :placeholder="t('admin.site.fields.linkedin.placeholder')"
-            :disabled="saving || loadingSettings"
-            icon="tabler:brand-linkedin"
-          />
-        </UFormField>
-        <UFormField label="Weibo">
-          <UInput
-            v-model="form.social.weibo"
-            class="w-full"
-            :placeholder="t('admin.site.fields.weibo.placeholder')"
-            :disabled="saving || loadingSettings"
-            icon="tabler:brand-weibo"
-          />
-        </UFormField>
-      </div>
-    </USection>
+      </USection>
+    </div>
   </div>
 </template>

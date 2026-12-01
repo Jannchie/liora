@@ -32,11 +32,12 @@ const props = withDefaults(
 )
 
 /*
- * Wireframe buttons, after the icons site's toolbar: small (28–32px),
- * 6px corners, regular weight. Transparent variants brighten their label
- * and pick up the sunken fill on hover; `aria-pressed` swaps in the
- * pressed state (sunken fill + inset strong hairline). Only `solid` is
- * filled, and its fill is the ink.
+ * Buttons are filled, never outlined: the fill says what a control is.
+ * 32px tall by default with 8px corners and a medium-weight label.
+ * `solid` is the one main action of a view (the ink); `soft`, `outline`
+ * and `subtle` are the quiet filled secondary; `ghost` has no fill until
+ * the pointer is on it. `aria-pressed` swaps in the chosen fill. Status
+ * colours tint the label and a thin wash, never a loud block.
  */
 const isDisabled = computed(() => props.disabled || props.loading)
 
@@ -53,7 +54,7 @@ const sizeClass = computed(() => {
         return 'h-10 w-10 text-sm'
       }
       default: {
-        return 'h-8 w-8 text-[13px]'
+        return 'h-8 w-8 text-sm'
       }
     }
   }
@@ -68,7 +69,7 @@ const sizeClass = computed(() => {
       return 'h-10 px-4 text-sm gap-2'
     }
     default: {
-      return 'h-8 px-3 text-[13px] gap-1.5'
+      return 'h-8 px-3 text-sm gap-1.5'
     }
   }
 })
@@ -89,8 +90,8 @@ const iconSize = computed(() => {
 
 /*
  * Per-variant colour tables. Neutral is the default voice of the chrome;
- * `primary` is the ink, so on transparent variants it reads as "full
- * strength" rather than as a hue. Status colours only tint the label.
+ * `primary` is the ink, so on quiet variants it reads as "full strength"
+ * rather than as a hue.
  */
 const TONE: Record<Color, string> = {
   primary: 'text-highlighted',
@@ -98,37 +99,29 @@ const TONE: Record<Color, string> = {
   warning: 'text-warning',
   success: 'text-success',
   info: 'text-info',
-  neutral: 'text-muted hover:text-fg-highlighted',
+  neutral: 'text-dimmed hover:text-fg-highlighted',
 }
 
 const SOFT: Record<Color, string> = {
-  primary: 'bg-muted text-highlighted hover:bg-elevated',
+  primary: 'bg-fill text-highlighted hover:bg-fill-hover active:bg-fill-active',
   error: 'bg-error-soft text-error hover:bg-error-soft-hover',
   warning: 'bg-warning-soft text-warning hover:bg-warning-soft-hover',
   success: 'bg-success-soft text-success hover:bg-success-soft-hover',
   info: 'bg-info-soft text-info hover:bg-info-soft-hover',
-  neutral: 'bg-muted text-fg hover:bg-elevated',
+  neutral: 'bg-fill text-highlighted hover:bg-fill-hover active:bg-fill-active',
 }
 
+// A status colour is never a loud block: its "solid" is the stronger wash.
 const SOLID: Record<Color, string> = {
-  primary: 'bg-primary text-on-primary font-medium hover:bg-primary-hover active:bg-primary-active',
-  error: 'bg-error text-white font-medium hover:opacity-90',
-  warning: 'bg-warning text-white font-medium hover:opacity-90',
-  success: 'bg-success text-white font-medium hover:opacity-90',
-  info: 'bg-info text-white font-medium hover:opacity-90',
-  neutral: 'bg-primary text-on-primary font-medium hover:bg-primary-hover active:bg-primary-active',
+  primary: 'bg-primary text-on-primary hover:bg-primary-hover active:bg-primary-active',
+  error: 'bg-error-soft-hover text-error hover:bg-error/30',
+  warning: 'bg-warning-soft-hover text-warning hover:bg-warning/30',
+  success: 'bg-success-soft-hover text-success hover:bg-success/30',
+  info: 'bg-info-soft-hover text-info hover:bg-info/30',
+  neutral: 'bg-primary text-on-primary hover:bg-primary-hover active:bg-primary-active',
 }
 
-const OUTLINE_BORDER: Record<Color, string> = {
-  primary: 'border-border-strong',
-  error: 'border-error/40',
-  warning: 'border-warning/40',
-  success: 'border-success/40',
-  info: 'border-info/40',
-  neutral: 'border-border-strong',
-}
-
-const PRESSED = 'bg-muted text-highlighted shadow-[inset_0_0_0_1px_var(--color-border-strong)]'
+const PRESSED = 'bg-fill-active text-highlighted'
 
 const variantClass = computed(() => {
   const { variant, color } = props
@@ -138,26 +131,21 @@ const variantClass = computed(() => {
   if (variant === 'solid') {
     return SOLID[color]
   }
-  if (variant === 'soft') {
+  if (variant === 'soft' || variant === 'outline' || variant === 'subtle') {
     return SOFT[color]
   }
   if (variant === 'ghost') {
-    return `bg-transparent ${TONE[color]} hover:bg-muted active:bg-elevated`
-  }
-  if (variant === 'outline') {
-    return `border ${OUTLINE_BORDER[color]} ${TONE[color]} bg-transparent hover:bg-muted active:bg-elevated`
-  }
-  if (variant === 'subtle') {
-    return 'bg-muted text-highlighted shadow-[inset_0_0_0_1px_var(--color-border-strong)] hover:bg-elevated'
+    return `bg-transparent ${TONE[color]} hover:bg-fill-hover active:bg-fill-active`
   }
   // link
   return 'bg-transparent text-highlighted underline-offset-4 hover:underline px-0 h-auto'
 })
 
 const baseClass = computed(() => [
-  'inline-flex select-none items-center justify-center whitespace-nowrap rounded-md leading-none',
-  'transition-colors duration-150 ease-out outline-none',
+  'inline-flex select-none items-center justify-center whitespace-nowrap rounded-md font-medium leading-none',
+  'transition-colors duration-[120ms] ease-[cubic-bezier(0.2,0,0,1)] outline-none',
   'focus-visible:shadow-[var(--ring-focus)] disabled:cursor-not-allowed disabled:opacity-45',
+  'aria-disabled:pointer-events-none aria-disabled:opacity-45',
   sizeClass.value,
   variantClass.value,
   props.block ? 'w-full' : '',

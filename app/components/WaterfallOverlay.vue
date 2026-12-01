@@ -693,16 +693,16 @@ function handleFocusToggle(): void {
           </Transition>
         </div>
         <!--
-          Info column, after the icons site's detail column: a header, then
-          full-width sections stacked edge to edge, each closed by a single
-          hairline. No floating cards — the lines are the structure.
+          Info column: a header, then sections stacked in one gutter and
+          told apart by the space between them. Readouts sit in filled
+          tiles; no rules, no floating cards.
         -->
-        <div class="flex min-h-0 flex-col text-[13px] md:overflow-y-auto md:border-l md:border-border">
-          <div class="flex items-start justify-between gap-3 border-b border-border px-5 py-5">
+        <div class="flex min-h-0 flex-col pb-6 text-sm md:overflow-y-auto md:border-l md:border-border">
+          <div class="flex items-start justify-between gap-3 px-5 pb-3 pt-4">
             <div class="min-w-0 space-y-2">
               <h3
                 :id="`overlay-title-${file.id}`"
-                class="font-title text-base font-semibold leading-snug tracking-[-0.01em] text-highlighted"
+                class="font-title text-base font-medium leading-snug tracking-[-0.012em] text-highlighted"
               >
                 {{ file.displayTitle }}
               </h3>
@@ -722,7 +722,7 @@ function handleFocusToggle(): void {
               <div v-if="genreLabel || file.series.length > 0" class="flex flex-wrap items-center gap-1 pt-1">
                 <span
                   v-if="genreLabel"
-                  class="inline-flex items-center gap-1 rounded-full border border-border-strong px-[7px] py-px text-xs leading-[18px] text-highlighted"
+                  class="inline-flex items-center gap-1 rounded-full bg-fill px-2 py-px text-xs leading-[18px] text-highlighted"
                 >
                   <Icon name="jannchie:tag" class="h-3 w-3" />
                   <span>{{ genreLabel }}</span>
@@ -730,7 +730,7 @@ function handleFocusToggle(): void {
                 <span
                   v-for="item in file.series"
                   :key="item.id"
-                  class="inline-flex items-center gap-1 rounded-full border border-border-strong px-[7px] py-px text-xs leading-[18px] text-muted"
+                  class="inline-flex items-center gap-1 rounded-full bg-fill px-2 py-px text-xs leading-[18px] text-muted"
                 >
                   <Icon name="jannchie:layers" class="h-3 w-3" />
                   <span>{{ item.title }}</span>
@@ -749,15 +749,12 @@ function handleFocusToggle(): void {
               @click="emit('close')"
             />
           </div>
-          <!-- Actions: equal cells sharing one row, divided by hairlines. -->
-          <div
-            v-if="canEdit || hasLivePhoto"
-            class="grid auto-cols-fr grid-flow-col divide-x divide-border border-b border-border"
-          >
+          <!-- Actions: equal filled keys sharing one row. -->
+          <div v-if="canEdit || hasLivePhoto" class="grid auto-cols-fr grid-flow-col gap-2 px-5 pb-2">
             <button
               v-if="canEdit"
               type="button"
-              class="inline-flex h-11 items-center justify-center gap-1.5 text-[13px] text-muted outline-none transition-colors duration-150 ease-out hover:bg-muted hover:text-fg-highlighted focus-visible:bg-muted"
+              class="inline-flex h-8 items-center justify-center gap-1.5 rounded-md bg-fill text-[13px] font-medium text-highlighted outline-none transition-colors hover:bg-fill-hover active:bg-fill-active focus-visible:shadow-[var(--ring-focus)]"
               @click="emit('edit')"
             >
               <Icon name="jannchie:settings" class="h-4 w-4" />
@@ -766,7 +763,7 @@ function handleFocusToggle(): void {
             <button
               v-if="hasLivePhoto"
               type="button"
-              class="inline-flex h-11 items-center justify-center gap-1.5 text-[13px] text-muted outline-none transition-colors duration-150 ease-out hover:bg-muted hover:text-fg-highlighted focus-visible:bg-muted disabled:cursor-not-allowed disabled:opacity-45"
+              class="inline-flex h-8 items-center justify-center gap-1.5 rounded-md bg-fill text-[13px] font-medium text-highlighted outline-none transition-colors hover:bg-fill-hover active:bg-fill-active focus-visible:shadow-[var(--ring-focus)] disabled:cursor-not-allowed disabled:opacity-45"
               :class="livePhotoPreparing || livePhotoSharing ? 'cursor-progress' : undefined"
               :disabled="livePhotoPreparing || livePhotoSharing"
               @click="emit('shareLivePhoto')"
@@ -784,11 +781,11 @@ function handleFocusToggle(): void {
               <WaterfallHistogramPanel :histogram="histogram" />
             </template>
             <template #fallback>
-              <section class="border-b border-border" aria-hidden="true">
-                <p class="label-caption px-5 pb-3 pt-4">
+              <section class="px-5 pb-2 pt-4" aria-hidden="true">
+                <p class="label-caption pb-2.5">
                   {{ t('gallery.histogram.title') }}
                 </p>
-                <div class="h-20 w-full animate-pulse border-t border-border bg-muted" />
+                <div class="h-20 w-full animate-pulse rounded-md bg-fill" />
               </section>
             </template>
           </Suspense>

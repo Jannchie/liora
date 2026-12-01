@@ -1,45 +1,61 @@
 <script setup lang="ts">
 /*
- * Admin sidebar — sticky under the header, ruled on the right so its
- * line continues the header's brand-cell divider. Links follow the icons
- * site's category list: quiet text, a sunken fill on hover and for the
- * current page.
+ * Admin sidebar — sits on the app base beside the page panel: brand,
+ * destinations, and at the foot the things that are not pages (the public
+ * site, theme, language, sign out). The current destination is a filled
+ * block; nothing is ruled off.
  */
+import { version } from '~~/package.json'
+
 const { t } = useI18n()
 const { items, isActive } = useAdminNavItems()
+const { loggingOut, logout } = useAdminLogout()
 </script>
 
 <template>
-  <aside
-    class="sticky top-[var(--admin-header-h)] h-[calc(100vh-var(--admin-header-h))] self-start overflow-y-auto border-r border-border px-2.5 pb-10 pt-5"
-  >
-    <p class="label-caption px-2.5 pb-2.5">{{ t('admin.nav.label') }} · {{ items.length }}</p>
-    <nav class="flex flex-col gap-px" :aria-label="t('admin.nav.label')">
+  <aside class="flex min-h-0 flex-col gap-3 p-2">
+    <NuxtLink
+      to="/admin"
+      class="flex h-10 shrink-0 items-center gap-2 rounded-md px-2.5 text-highlighted outline-none focus-visible:shadow-[var(--ring-focus)]"
+    >
+      <Icon name="jannchie:aperture" class="h-5 w-5 shrink-0" />
+      <span class="text-[15px] font-medium tracking-[-0.015em]">Liora</span>
+      <span class="num-tabular ml-auto text-xs text-subtle">v{{ version }}</span>
+    </NuxtLink>
+
+    <nav class="flex min-h-0 flex-1 flex-col gap-px overflow-y-auto" :aria-label="t('admin.nav.label')">
       <NuxtLink
         v-for="item in items"
         :key="item.to"
         :to="item.to"
-        class="group flex items-center gap-2 rounded-md px-2.5 py-[5px] text-[13.5px] outline-none transition-colors focus-visible:shadow-[var(--ring-focus)]"
-        :class="isActive(item.to) ? 'bg-muted text-highlighted' : 'text-muted hover:bg-muted hover:text-fg-highlighted'"
+        class="nav-item shrink-0"
         :aria-current="isActive(item.to) ? 'page' : undefined"
       >
-        <Icon
-          :name="item.icon"
-          class="h-4 w-4 shrink-0 transition-colors"
-          :class="isActive(item.to) ? 'text-highlighted' : 'text-dimmed group-hover:text-fg-highlighted'"
-        />
-        <span class="min-w-0 flex-1 truncate">{{ item.label }}</span>
+        <Icon :name="item.icon" class="h-4 w-4 shrink-0" />
+        <span class="nav-item__label">{{ item.label }}</span>
       </NuxtLink>
     </nav>
 
-    <div class="mt-6 border-t border-border pt-4">
-      <NuxtLink
-        to="/"
-        class="group flex items-center gap-2 rounded-md px-2.5 py-[5px] text-[13.5px] text-muted outline-none transition-colors hover:bg-muted hover:text-fg-highlighted focus-visible:shadow-[var(--ring-focus)]"
-      >
-        <Icon name="jannchie:external-link" class="h-4 w-4 shrink-0 text-dimmed group-hover:text-fg-highlighted" />
-        <span class="min-w-0 flex-1 truncate">{{ t('admin.nav.viewFrontend') }}</span>
+    <div class="flex shrink-0 flex-col gap-px">
+      <NuxtLink to="/" class="nav-item">
+        <Icon name="jannchie:external-link" class="h-4 w-4 shrink-0" />
+        <span class="nav-item__label">{{ t('admin.nav.viewFrontend') }}</span>
       </NuxtLink>
+      <div class="flex h-8 items-center gap-0.5 pl-0.5">
+        <UThemeToggle />
+        <LanguageSwitcher class="min-w-0 flex-1" />
+        <UButton
+          variant="ghost"
+          color="neutral"
+          size="sm"
+          square
+          icon="jannchie:logout"
+          :loading="loggingOut"
+          :aria-label="t('admin.nav.logout')"
+          :title="t('admin.nav.logout')"
+          @click="logout"
+        />
+      </div>
     </div>
   </aside>
 </template>

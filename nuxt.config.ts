@@ -73,8 +73,8 @@ function parseBoolean(value: string | undefined, defaultValue: boolean): boolean
 const siteName = 'Liora Gallery'
 const siteDescription = 'A minimal gallery for photography and illustrations.'
 const defaultLocale = 'zh-CN'
-const pwaBackgroundColorLight = '#d9d9d9'
-const pwaBackgroundColorDark = '#0f172a'
+const pwaBackgroundColorLight = '#ffffff'
+const pwaBackgroundColorDark = '#141416'
 
 const siteEnv = resolveSiteEnv()
 const siteUrl = resolveSiteUrl(siteEnv)
@@ -239,6 +239,10 @@ export default defineNuxtConfig({
   },
   fonts: {
     families: [
+      // The interface leans on medium weight for hierarchy. Left to the
+      // default only 400 is fetched, and the browser fakes every other
+      // weight: 500 falls back to regular, 600 is smeared synthetic bold.
+      { name: 'Inter', weights: [400, 500, 600] },
       { name: 'Noto Serif SC', provider: 'local', global: true },
       { name: 'Noto Serif JP', provider: 'local', global: true },
     ],

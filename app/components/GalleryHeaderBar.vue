@@ -40,28 +40,29 @@ onKeyStroke('Escape', closeMenu)
 // must not count as leaving the panel.
 onClickOutside(headerRef, closeMenu, { ignore: ['[role="listbox"]'] })
 
-/* 40px touch targets on phones; the desktop row keeps its 28px wireframe size. */
+/* 40px touch targets on phones; the desktop row keeps its compact 28px size. */
 const touchSquare = 'max-sm:h-10 max-sm:w-10 max-sm:gap-0 max-sm:px-0'
 </script>
 
 <template>
   <!--
-    The public header is the admin header's sibling: one compact 48px row,
-    no inner rules — brand on the left, social links beside it, utilities
-    grouped on the right. Every control is ghosted so nothing competes
-    with the photographs below.
+    One compact 48px row, no rules: brand on the left, social links beside
+    it, utilities grouped on the right. Every control is ghosted so nothing
+    competes with the photographs below. The bar is frosted over the page
+    ground, and a hairline appears under it only once the page has
+    scrolled.
   -->
   <header
     v-if="showHeaderInfo"
     ref="headerRef"
-    class="wire-bar sticky top-0 z-30 border-b border-border pt-safe px-safe"
+    class="bar-frosted bar-scroll-line sticky top-0 z-30 pt-safe px-safe [--bar-ground:var(--color-canvas)]"
   >
     <div class="flex h-12 items-center gap-1 px-1 sm:gap-2 sm:px-3">
       <h1 class="flex min-w-0 max-sm:flex-1 sm:max-w-[60vw] sm:shrink-0 lg:max-w-none">
         <NuxtLink
           to="/"
           :aria-label="t('series.common.backHome')"
-          class="flex h-10 min-w-0 items-center gap-2 rounded-md px-2 text-[15px] font-semibold tracking-[-0.01em] text-highlighted outline-none focus-visible:shadow-[var(--ring-focus)] sm:h-auto sm:py-1 sm:text-[14px]"
+          class="flex h-10 min-w-0 items-center gap-2 rounded-md px-2 text-[15px] font-medium tracking-[-0.015em] text-highlighted outline-none focus-visible:shadow-[var(--ring-focus)] sm:h-8"
         >
           <Icon name="jannchie:aperture" class="h-[18px] w-[18px] shrink-0" />
           <span class="truncate">{{ title }}</span>
@@ -131,7 +132,7 @@ const touchSquare = 'max-sm:h-10 max-sm:w-10 max-sm:gap-0 max-sm:px-0'
       </div>
     </div>
 
-    <div v-if="menuOpen" :id="menuId" class="border-t border-border px-2 pb-2 pt-1 sm:hidden">
+    <div v-if="menuOpen" :id="menuId" class="px-2 pb-2 sm:hidden">
       <div v-if="socialLinks.length > 0" class="flex flex-wrap items-center gap-0.5">
         <UButton
           v-for="link in socialLinks"
@@ -159,7 +160,7 @@ const touchSquare = 'max-sm:h-10 max-sm:w-10 max-sm:gap-0 max-sm:px-0'
     Site info lives in the waterfall instead: the bar keeps only the
     utilities, right-aligned.
   -->
-  <div v-else class="flex h-10 items-center justify-end gap-1 border-b border-border px-safe-offset-2 sm:px-3">
+  <div v-else class="flex h-12 items-center justify-end gap-1 px-safe-offset-2 sm:px-3">
     <UButton
       to="/map"
       color="neutral"

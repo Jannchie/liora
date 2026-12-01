@@ -153,20 +153,16 @@ watch(
 
 <template>
   <!--
-    Metadata groups stacked in one column and divided by hairlines, each
-    headed by a mono caption. The groups carry only vertical padding, so
-    a host can give them its own gutter (`*:px-…`) and let the rules run
-    the full width of its pane.
+    Metadata groups stacked in one column, each under a small heading and
+    told apart by the space between them.
   -->
-  <section class="flex w-full flex-col divide-y divide-border">
-    <section class="space-y-4 py-6 first:pt-0 last:pb-0">
-      <div class="flex items-center gap-2">
-        <Icon name="jannchie:shapes" class="h-3.5 w-3.5 text-dimmed" />
-        <p class="label-caption">
-          {{ t('admin.upload.formSections.basic.label') }}
-        </p>
-      </div>
-      <div class="space-y-3">
+  <section class="flex w-full flex-col gap-8">
+    <section class="space-y-4">
+      <h3 class="section-title">
+        <Icon name="jannchie:shapes" class="h-4 w-4 shrink-0 text-dimmed" />
+        {{ t('admin.upload.formSections.basic.label') }}
+      </h3>
+      <div class="space-y-4">
         <UFormField :label="t('admin.files.form.title.label')" name="title">
           <UInput v-model="form.title" class="w-full" :placeholder="t('admin.files.form.title.placeholder')" />
         </UFormField>
@@ -178,12 +174,8 @@ watch(
             :rows="3"
           />
         </UFormField>
-        <div class="grid gap-x-4 gap-y-3 sm:grid-cols-2">
-          <UFormField
-            :label="t('admin.upload.fields.captureTime.label')"
-            name="captureTime"
-            :description="t('admin.upload.fields.captureTime.description')"
-          >
+        <div class="grid gap-x-4 gap-y-4 sm:grid-cols-2">
+          <UFormField :label="t('admin.upload.fields.captureTime.label')" name="captureTime">
             <UInput
               v-model="captureTimeLocal"
               class="w-full"
@@ -192,11 +184,7 @@ watch(
               :placeholder="t('admin.upload.fields.captureTime.placeholder')"
             />
           </UFormField>
-          <UFormField
-            :label="t('admin.files.form.genre.label')"
-            name="genre"
-            :description="t('admin.files.form.genre.autoDescription')"
-          >
+          <UFormField :label="t('admin.files.form.genre.label')" name="genre">
             <div class="flex gap-2">
               <USelect
                 v-model="form.genre"
@@ -209,7 +197,7 @@ watch(
                 :ui="selectMenuUi"
               />
               <UButton
-                variant="outline"
+                variant="soft"
                 color="neutral"
                 class="shrink-0"
                 :disabled="!canAutoClassify"
@@ -222,12 +210,8 @@ watch(
             </div>
           </UFormField>
         </div>
-        <div class="grid gap-x-4 gap-y-3 sm:grid-cols-2">
-          <UFormField
-            :label="t('admin.upload.fields.width.label')"
-            name="width"
-            :description="t('admin.upload.fields.width.description')"
-          >
+        <div class="grid gap-x-4 gap-y-4 sm:grid-cols-2">
+          <UFormField :label="t('admin.upload.fields.width.label')" name="width" hint="px">
             <UInput
               v-model.number="form.width"
               class="w-full num-tabular"
@@ -236,11 +220,7 @@ watch(
               :placeholder="t('admin.upload.fields.width.placeholder')"
             />
           </UFormField>
-          <UFormField
-            :label="t('admin.upload.fields.height.label')"
-            name="height"
-            :description="t('admin.upload.fields.height.description')"
-          >
+          <UFormField :label="t('admin.upload.fields.height.label')" name="height" hint="px">
             <UInput
               v-model.number="form.height"
               class="w-full num-tabular"
@@ -253,13 +233,11 @@ watch(
       </div>
     </section>
 
-    <section class="space-y-4 py-6 first:pt-0 last:pb-0">
-      <div class="flex items-center gap-2">
-        <Icon name="jannchie:map-pin" class="h-3.5 w-3.5 text-dimmed" />
-        <p class="label-caption">
-          {{ t('admin.upload.formSections.location.label') }}
-        </p>
-      </div>
+    <section class="space-y-4">
+      <h3 class="section-title">
+        <Icon name="jannchie:map-pin" class="h-4 w-4 shrink-0 text-dimmed" />
+        {{ t('admin.upload.formSections.location.label') }}
+      </h3>
       <div class="space-y-3">
         <UFormField :label="t('admin.upload.fields.locationSearch.label')" name="locationSearch">
           <div class="flex gap-2">
@@ -271,7 +249,7 @@ watch(
               @keydown.enter.prevent="searchLocation"
             />
             <UButton
-              variant="outline"
+              variant="soft"
               color="neutral"
               :loading="geocoding"
               icon="jannchie:search"
@@ -286,29 +264,31 @@ watch(
           <p class="label-caption">
             {{ t('admin.upload.fields.locationSearch.resultsLabel') }}
           </p>
-          <div class="divide-y divide-border overflow-hidden rounded-lg border border-border">
+          <div class="surface-sunken flex flex-col gap-px p-1">
             <button
               v-for="result in geocodeResults"
               :key="result.id"
               type="button"
-              class="flex w-full items-center justify-between gap-3 px-3 py-2 text-left transition-colors hover:bg-muted"
+              class="flex w-full items-center justify-between gap-3 rounded-sm px-2 py-1.5 text-left transition-colors hover:bg-fill-hover"
               @click="applyGeocodeResult(result)"
             >
               <div class="min-w-0 space-y-0.5">
-                <p class="truncate text-[13px] text-highlighted">
+                <p class="truncate text-sm text-highlighted">
                   {{ result.name }}
                 </p>
                 <p class="truncate text-xs text-dimmed">
                   {{ result.placeName }}
                 </p>
               </div>
-              <span class="shrink-0 text-xs text-muted"> {{ t('admin.upload.fields.locationSearch.apply') }} → </span>
+              <span class="shrink-0 text-[13px] font-medium text-muted">{{
+                t('admin.upload.fields.locationSearch.apply')
+              }}</span>
             </button>
           </div>
         </div>
       </div>
       <AdminLocationPicker :latitude="form.latitude" :longitude="form.longitude" @pick="pickLocation" />
-      <div class="grid gap-x-4 gap-y-3 sm:grid-cols-3">
+      <div class="grid gap-x-4 gap-y-4 sm:grid-cols-3">
         <UFormField :label="t('admin.upload.fields.latitude.label')" name="latitude">
           <UInput
             v-model.number="form.latitude"
@@ -329,7 +309,7 @@ watch(
         </UFormField>
         <UFormField :label="t('admin.files.form.locationReverse.actionShort')">
           <UButton
-            variant="outline"
+            variant="soft"
             color="neutral"
             :loading="geocoding"
             :disabled="!canReverseGeocode"
@@ -341,7 +321,7 @@ watch(
           </UButton>
         </UFormField>
       </div>
-      <div class="grid gap-x-4 gap-y-3 sm:grid-cols-2">
+      <div class="grid gap-x-4 gap-y-4 sm:grid-cols-2">
         <UFormField :label="t('admin.upload.fields.locationName.label')" name="locationName">
           <UInput
             v-model="form.locationName"
@@ -359,26 +339,28 @@ watch(
       </div>
     </section>
 
-    <section class="space-y-4 py-6 first:pt-0 last:pb-0">
-      <div class="flex items-center gap-2">
-        <Icon name="jannchie:camera" class="h-3.5 w-3.5 text-dimmed" />
-        <p class="label-caption">
-          {{ t('admin.upload.formSections.camera.label') }}
-        </p>
-      </div>
-      <!-- Exposure triangle readout: one ruled strip, cells split by hairlines. -->
-      <div class="grid grid-cols-3 divide-x divide-border rounded-lg border border-border">
-        <div v-for="highlight in exposureHighlights" :key="highlight.label" class="min-w-0 space-y-1 px-3 py-2.5">
+    <section class="space-y-4">
+      <h3 class="section-title">
+        <Icon name="jannchie:camera" class="h-4 w-4 shrink-0 text-dimmed" />
+        {{ t('admin.upload.formSections.camera.label') }}
+      </h3>
+      <!-- Exposure triangle readout: three filled tiles. -->
+      <div class="grid grid-cols-3 gap-2">
+        <div
+          v-for="highlight in exposureHighlights"
+          :key="highlight.label"
+          class="surface-sunken min-w-0 space-y-0.5 px-3 py-2.5"
+        >
           <div class="label-caption flex min-w-0 items-center gap-1.5">
             <Icon :name="highlight.icon" class="h-3.5 w-3.5 shrink-0" />
             <span class="truncate">{{ highlight.label }}</span>
           </div>
-          <p class="num-tabular truncate text-lg text-highlighted">
+          <p class="num-tabular truncate text-base font-medium text-highlighted">
             {{ highlight.value }}
           </p>
         </div>
       </div>
-      <div class="grid gap-x-4 gap-y-3 sm:grid-cols-2">
+      <div class="grid gap-x-4 gap-y-4 sm:grid-cols-2">
         <UFormField :label="t('admin.upload.fields.cameraModel.label')" name="cameraModel">
           <UInput
             v-model="form.cameraModel"
@@ -394,7 +376,7 @@ watch(
           />
         </UFormField>
       </div>
-      <div class="grid gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div class="grid gap-x-4 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
         <UFormField :label="t('admin.upload.fields.aperture.label')" name="aperture">
           <UInput v-model="form.aperture" class="w-full" :placeholder="t('admin.upload.fields.aperture.placeholder')" />
         </UFormField>
@@ -485,14 +467,12 @@ watch(
       </div>
     </section>
 
-    <section class="space-y-4 py-6 first:pt-0 last:pb-0">
-      <div class="flex items-center gap-2">
-        <Icon name="jannchie:palette" class="h-3.5 w-3.5 text-dimmed" />
-        <p class="label-caption">
-          {{ t('admin.upload.formSections.color.label') }}
-        </p>
-      </div>
-      <div class="grid gap-x-4 gap-y-3 sm:grid-cols-2">
+    <section class="space-y-4">
+      <h3 class="section-title">
+        <Icon name="jannchie:palette" class="h-4 w-4 shrink-0 text-dimmed" />
+        {{ t('admin.upload.formSections.color.label') }}
+      </h3>
+      <div class="grid gap-x-4 gap-y-4 sm:grid-cols-2">
         <UFormField :label="t('admin.upload.fields.colorSpace.label')" name="colorSpace">
           <UInput
             v-model="form.colorSpace"
