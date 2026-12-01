@@ -1,3 +1,11 @@
+## v0.51.1
+
+[v0.51.0...v0.51.1](https://github.com/jannchie/liora/compare/v0.51.0...v0.51.1)
+
+### :adhesive_bandage: Fixes
+
+- **parallax**: stop idle sway in the photo viewer - By [Jianqi Pan](mailto:jannchie@gmail.com) in [5b1334d](https://github.com/jannchie/liora/commit/5b1334d)
+
 ## v0.51.0
 
 [v0.50.1...v0.51.0](https://github.com/jannchie/liora/compare/v0.50.1...v0.51.0)
