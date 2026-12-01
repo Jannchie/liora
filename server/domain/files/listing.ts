@@ -68,11 +68,11 @@ function parseQueryBoolean(value: QueryInput): boolean {
   return trimmed === 'true' || trimmed === '1'
 }
 
-function metadataField(path: string, alias: string): SQL.Aliased<string | null> {
+function metadataField<T = string>(path: string, alias: string): SQL.Aliased<T | null> {
   // json_valid guards malformed rows the way the old JSON.parse fallback did.
-  return sql<
-    string | null
-  >`case when json_valid(${files.metadata}) then json_extract(${files.metadata}, ${path}) end`.as(alias)
+  return sql<T | null>`case when json_valid(${files.metadata}) then json_extract(${files.metadata}, ${path}) end`.as(
+    alias,
+  )
 }
 
 export interface WaterfallSummaryRow {
@@ -84,6 +84,9 @@ export interface WaterfallSummaryRow {
   livePhotoVideoUrl: string | null
   /** JSON text of the authored framing (json_extract returns objects as JSON strings). */
   recompose: string | null
+  /** Absent where a caller selects its own columns (series previews need no parallax). */
+  depthMapUrl?: string | null
+  depthMapVersion?: number | null
 }
 
 /**
@@ -100,6 +103,8 @@ export function waterfallSummarySelection(): {
   arthash: SQL.Aliased<string | null>
   livePhotoVideoUrl: SQL.Aliased<string | null>
   recompose: SQL.Aliased<string | null>
+  depthMapUrl: SQL.Aliased<string | null>
+  depthMapVersion: SQL.Aliased<number | null>
 } {
   return {
     id: files.id,
@@ -109,6 +114,9 @@ export function waterfallSummarySelection(): {
     arthash: metadataField('$.arthash', 'arthash'),
     livePhotoVideoUrl: metadataField('$.livePhotoVideoUrl', 'livePhotoVideoUrl'),
     recompose: metadataField('$.recompose', 'recompose'),
+    // The waterfall's hover parallax needs the map and its version (see supportsParallax).
+    depthMapUrl: metadataField('$.depthMapUrl', 'depthMapUrl'),
+    depthMapVersion: metadataField<number>('$.depthMapVersion', 'depthMapVersion'),
   }
 }
 
@@ -143,7 +151,10 @@ export function toWaterfallSummary(row: WaterfallSummaryRow): {
   arthash?: string
   livePhotoVideoUrl?: string
   recompose?: RecomposeParams
+  depthMapUrl?: string
+  depthMapVersion?: number
 } {
+  const depthMapVersion = Number(row.depthMapVersion)
   return {
     id: row.id,
     imageUrl: row.imageUrl ?? '',
@@ -155,5 +166,7 @@ export function toWaterfallSummary(row: WaterfallSummaryRow): {
         ? row.livePhotoVideoUrl
         : undefined,
     recompose: parseSummaryRecompose(row.recompose),
+    depthMapUrl: typeof row.depthMapUrl === 'string' && row.depthMapUrl.trim().length > 0 ? row.depthMapUrl : undefined,
+    depthMapVersion: Number.isInteger(depthMapVersion) && depthMapVersion > 0 ? depthMapVersion : undefined,
   }
 }

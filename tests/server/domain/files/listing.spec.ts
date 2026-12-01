@@ -87,6 +87,38 @@ describe('domain/files/listing', () => {
     expect(summary.livePhotoVideoUrl).toBe('https://example.com/a.mp4')
   })
 
+  it('carries the depth map for hover parallax', () => {
+    const summary = toWaterfallSummary({
+      id: 4,
+      imageUrl: 'https://example.com/d.jpg',
+      width: 100,
+      height: 50,
+      arthash: null,
+      livePhotoVideoUrl: null,
+      recompose: null,
+      depthMapUrl: 'https://example.com/depth/4.png',
+      depthMapVersion: 2,
+    })
+    expect(summary.depthMapUrl).toBe('https://example.com/depth/4.png')
+    expect(summary.depthMapVersion).toBe(2)
+  })
+
+  it('drops blank depth map url and invalid version', () => {
+    const summary = toWaterfallSummary({
+      id: 5,
+      imageUrl: 'https://example.com/e.jpg',
+      width: 100,
+      height: 50,
+      arthash: null,
+      livePhotoVideoUrl: null,
+      recompose: null,
+      depthMapUrl: '  ',
+      depthMapVersion: 0,
+    })
+    expect(summary.depthMapUrl).toBeUndefined()
+    expect(summary.depthMapVersion).toBeUndefined()
+  })
+
   it('handles missing metadata fields in waterfall summary', () => {
     const summary = toWaterfallSummary({
       id: 2,

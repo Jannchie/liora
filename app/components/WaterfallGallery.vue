@@ -19,6 +19,7 @@ import type { SiteSettings } from '~/types/site'
 import { breakpointsTailwind, useBreakpoints } from '@vueuse/core'
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, unref, watch } from 'vue'
 import { Waterfall } from 'vue-wf'
+import { supportsParallax } from '#shared/utils/depth-map'
 import { computeRecomposePlane, recomposeSourceSize } from '#shared/utils/recompose'
 import { useDepthMapGeneration } from '~/composables/useDepthMapGeneration'
 import { useFileEditApi } from '~/composables/useFileEditApi'
@@ -401,6 +402,60 @@ function handleLivePreviewLeave(entry: ResolvedFile): void {
     return
   }
   stopLivePreview(entry.id)
+}
+
+/*
+ * Card parallax: only the card under the pointer gets a WebGL layer. It stays
+ * mounted after the pointer leaves until it has eased back to rest (and so
+ * matches the plain thumbnail again), then goes away.
+ */
+const cardParallaxId = ref<number | null>(null)
+const cardParallaxHoverId = ref<number | null>(null)
+const cardParallaxImageUrl = ref('')
+
+function cardDepthUrl(entry: ResolvedFile): string {
+  return typeof entry.metadata.depthMapUrl === 'string' ? entry.metadata.depthMapUrl.trim() : ''
+}
+
+function handleCardParallaxEnter(event: MouseEvent, entry: ResolvedFile): void {
+  if (
+    props.siteSettings?.parallaxEnabled !== true ||
+    !hoverPreviewEnabled.value ||
+    entry.metadata.livePhotoVideoUrl ||
+    entry.metadata.recompose ||
+    !supportsParallax(entry.metadata) ||
+    !cardDepthUrl(entry)
+  ) {
+    return
+  }
+  const card = event.currentTarget instanceof HTMLElement ? event.currentTarget : null
+  const thumbnail = card?.querySelector('img')
+  // The thumbnail the browser already picked from the srcset: cached, and the right size.
+  cardParallaxImageUrl.value = thumbnail?.currentSrc || entry.imageAttrs?.src || entry.imageUrl
+  cardParallaxHoverId.value = entry.id
+  cardParallaxId.value = entry.id
+}
+
+function handleCardParallaxLeave(entry: ResolvedFile): void {
+  if (cardParallaxHoverId.value === entry.id) {
+    cardParallaxHoverId.value = null
+  }
+}
+
+function handleCardParallaxSettled(id: number): void {
+  if (cardParallaxId.value === id && cardParallaxHoverId.value !== id) {
+    cardParallaxId.value = null
+  }
+}
+
+function handleEntryPointerEnter(event: MouseEvent, entry: ResolvedFile): void {
+  handleLivePreviewEnter(entry)
+  handleCardParallaxEnter(event, entry)
+}
+
+function handleEntryPointerLeave(entry: ResolvedFile): void {
+  handleLivePreviewLeave(entry)
+  handleCardParallaxLeave(entry)
 }
 
 function handleLivePreviewEnded(id: number): void {
@@ -2750,8 +2805,8 @@ function startOverlayImageLoad(file: ResolvedFile, immediateSrc: string | null =
             "
             :aria-label="t('gallery.viewLarge', { title: entry.displayTitle })"
             @click="handleEntryClick($event, entry)"
-            @mouseenter="handleLivePreviewEnter(entry)"
-            @mouseleave="handleLivePreviewLeave(entry)"
+            @mouseenter="handleEntryPointerEnter($event, entry)"
+            @mouseleave="handleEntryPointerLeave(entry)"
           >
             <!--
               Three-layer reveal: a static background-image placeholder (SSR
@@ -2791,6 +2846,19 @@ function startOverlayImageLoad(file: ResolvedFile, immediateSrc: string | null =
               @load="markEntryLoaded(entry.id)"
             />
             <ArthashPlaceholder :arthash="entry.metadata.arthash" :loaded="isEntryLoaded(entry.id)" />
+            <div
+              v-if="cardParallaxId === entry.id && cardParallaxImageUrl"
+              class="pointer-events-none absolute inset-0 transition-opacity group-hover:opacity-90"
+            >
+              <DepthParallax
+                class="h-full w-full"
+                :image-url="cardParallaxImageUrl"
+                :depth-url="cardDepthUrl(entry)"
+                :active="cardParallaxHoverId === entry.id"
+                idle="none"
+                @settled="handleCardParallaxSettled(entry.id)"
+              />
+            </div>
             <video
               v-if="entry.metadata.livePhotoVideoUrl"
               :ref="element => setLivePreviewRef(entry.id, element)"

@@ -230,6 +230,8 @@ export interface FileSummary {
   livePhotoVideoUrl?: string
   /** Authored display framing; width/height above are the framed dims when set. */
   recompose?: RecomposeParams
+  depthMapUrl?: string
+  depthMapVersion?: number
 }
 
 /** One geotagged photo on the map view: just enough for pins, lists and the panel header. */

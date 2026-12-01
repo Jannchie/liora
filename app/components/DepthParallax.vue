@@ -36,16 +36,30 @@ const props = withDefaults(
     focus?: number
     /** Easing time constant in ms; frame-rate independent. */
     smoothing?: number
+    /** `sway` drifts gently while nobody steers. */
+    idle?: 'none' | 'sway'
+    /** Depth-of-field blur (0–1). Focus pulls to the depth under the pointer. */
+    defocus?: number
+    /** Bring the whole photo back into focus while nobody steers. */
+    refocus?: boolean
+    /** When false, let go of the pointer even if it is still over the photo. */
+    active?: boolean
   }>(),
   {
     strength: 0.03,
     focus: 0.5,
-    smoothing: 150,
+    smoothing: 300,
+    idle: 'sway',
+    defocus: 0.4,
+    refocus: true,
+    active: true,
   },
 )
 
 const emit = defineEmits<{
   (event: 'ready'): void
+  /** Back at rest with nobody steering: the canvas now matches the plain photo. */
+  (event: 'settled'): void
 }>()
 
 const rootRef = ref<HTMLDivElement | null>(null)
@@ -66,6 +80,10 @@ interface ParallaxUniforms extends Record<string, UniformValue<unknown>> {
   uFocus: UniformValue<number>
   uAspect: UniformValue<number>
   uSteps: UniformValue<number>
+  uBlur: UniformValue<number>
+  uDofFocus: UniformValue<number>
+  uColourHeight: UniformValue<number>
+  uColourLod: UniformValue<number>
 }
 
 const vertexShader = `
@@ -73,6 +91,37 @@ varying vec2 vUv;
 void main() {
   vUv = uv;
   gl_Position = vec4(position.xy, 0.0, 1.0);
+}
+`
+
+/* ---------------- depth for the march ---------------- */
+
+/**
+ * Flatten fine ripples in the depth map while keeping occlusion steps. The
+ * photo-guided refinement copies fine texture (mesh, fabric, foliage) into the
+ * depth; marched as is, that ripple warps the texture at its own frequency and
+ * reads as moiré. Where the 5x5 neighbourhood spans a real step, keep it.
+ */
+const flattenShader = `
+precision highp float;
+varying vec2 vUv;
+uniform sampler2D uSource;
+uniform vec2 uTexel;
+void main() {
+  float centre = texture2D(uSource, vUv).r;
+  float lo = centre;
+  float hi = centre;
+  float sum = 0.0;
+  for (int dy = -2; dy <= 2; dy++) {
+    for (int dx = -2; dx <= 2; dx++) {
+      float n = texture2D(uSource, vUv + vec2(float(dx), float(dy)) * uTexel).r;
+      lo = min(lo, n);
+      hi = max(hi, n);
+      sum += n;
+    }
+  }
+  float step = smoothstep(0.08, 0.16, hi - lo);
+  gl_FragColor = vec4(mix(sum / 25.0, centre, step), 0.0, 0.0, 1.0);
 }
 `
 
@@ -166,19 +215,58 @@ uniform float uStrength;   // max shift, fraction of image height
 uniform float uFocus;      // nearness that stays still
 uniform float uAspect;     // image width / height
 uniform float uSteps;      // march layers; fixed per strength so samples do not jump as the pointer moves
+uniform float uBlur;       // depth-of-field amount, 0..1
+uniform float uDofFocus;   // nearness in focus (eased on the CPU)
+uniform float uColourHeight;
+uniform float uColourLod;  // mip level for one image texel per screen pixel
 
 const int MAX_STEPS = 96;
+/** Blur radius at uBlur = 1 and the farthest defocus, in image heights. */
+const float MAX_BLUR = 0.014;
+const int BLUR_TAPS = 16;
+const float GOLDEN_ANGLE = 2.39996323;
 
 float nearnessAt(vec2 uv) {
   return texture2D(uDepth, clamp(uv, 0.0, 1.0)).r;
 }
 
+// A fixed mip level: derivatives jump wherever the march skips across an edge,
+// and a fine pattern sampled at a jumping level shimmers.
 vec3 colourAt(vec2 uv) {
-  return texture2D(uImage, clamp(uv, 0.0, 1.0)).rgb;
+  return texture2DLodEXT(uImage, clamp(uv, 0.0, 1.0), uColourLod).rgb;
 }
 
 vec3 plateAt(vec2 uv) {
   return texture2D(uPlate, clamp(uv, 0.0, 1.0)).rgb;
+}
+
+// Depth of field: a golden-angle disk gather whose radius grows with the
+// distance from the focus depth. Taps that are both nearer and more in focus
+// than the centre are skipped, so a sharp foreground does not bleed into a
+// blurred background as a halo.
+vec3 shade(vec2 s) {
+  vec3 centre = colourAt(s);
+  if (uBlur <= 0.0) {
+    return centre;
+  }
+  float n = nearnessAt(s);
+  float radius = uBlur * MAX_BLUR * smoothstep(0.04, 0.55, abs(n - uDofFocus));
+  if (radius * uColourHeight < 0.5) {
+    return centre;
+  }
+  vec3 sum = centre;
+  float weight = 1.0;
+  for (int i = 0; i < BLUR_TAPS; i++) {
+    float k = float(i) + 0.5;
+    float r = radius * sqrt(k / float(BLUR_TAPS));
+    float a = k * GOLDEN_ANGLE;
+    vec2 tap = s + vec2(cos(a) / uAspect, sin(a)) * r;
+    float tapN = nearnessAt(tap);
+    float w = tapN > n + 0.08 && abs(tapN - uDofFocus) < abs(n - uDofFocus) ? 0.0 : 1.0;
+    sum += colourAt(tap) * w;
+    weight += w;
+  }
+  return sum / weight;
 }
 
 void main() {
@@ -198,7 +286,7 @@ void main() {
   vec2 u = vec2(0.5) + (uv - vec2(0.5)) * zoom;
 
   if (length(o * uDepthSize) < 0.01) {
-    gl_FragColor = vec4(colourAt(u), 1.0);
+    gl_FragColor = vec4(shade(u), 1.0);
     return;
   }
 
@@ -209,7 +297,7 @@ void main() {
   float prevN = nearnessAt(prevS);
   float prevDiff = prevN - 1.0;
   if (prevDiff >= 0.0) {
-    gl_FragColor = vec4(colourAt(prevS), 1.0);
+    gl_FragColor = vec4(shade(prevS), 1.0);
     return;
   }
   vec2 s = prevS;
@@ -224,7 +312,7 @@ void main() {
     if (diff >= 0.0) {
       // Interpolate between the last miss and this hit for a smooth surface.
       float t = prevDiff / (prevDiff - diff);
-      vec3 surface = colourAt(mix(prevS, s, t));
+      vec3 surface = shade(mix(prevS, s, t));
       // Stepping from far onto a much nearer surface means this pixel was
       // hidden behind that surface in the photo. Take the plate at the spot
       // where the far surface would be seen here. Blended, not switched, so
@@ -241,7 +329,7 @@ void main() {
     prevN = n;
     prevDiff = diff;
   }
-  gl_FragColor = vec4(colourAt(s), 1.0);
+  gl_FragColor = vec4(shade(s), 1.0);
 }
 `
 
@@ -257,14 +345,40 @@ let uniforms: ParallaxUniforms | null = null
 let imageTexture: Texture | null = null
 let depthTexture: Texture | null = null
 let plateTarget: WebGLRenderTarget | null = null
+/** The depth map with fine ripples flattened: what the march and the plate read. */
+let marchDepth: WebGLRenderTarget | null = null
 let resizeObserver: ResizeObserver | null = null
 let intersectionObserver: IntersectionObserver | null = null
 let unsubscribeTilt: (() => void) | null = null
 let loadToken = 0
 let disposed = false
 
+/* ---------------- motion ---------------- */
+
+/** Time constant of the depth-of-field focus pull, in seconds. */
+const FOCUS_PULL = 0.18
+/** Time constant for depth of field fading in and out, in ms. */
+const BLUR_FADE = 250
+/** Long side of the CPU copy of the depth map that the focus pull reads. */
+const FOCUS_GRID = 256
+
 const target: [number, number] = [0, 0]
 const pointer: [number, number] = [0, 0]
+/** Seconds into the sway cycle this instance starts at, so photos drift out of step. */
+const swayPhase = Math.random() * 77
+/** Someone is steering: the pointer is over the photo, or the phone tilts. */
+let engaged = false
+/** Where the pointer is over the photo (0..1, y down); null when not over it. */
+let focusUv: [number, number] | null = null
+/** 0..1: how much the focus follows the pointer instead of resting at `focus` (eased). */
+let follow = 0
+/** 0..1: how much of `defocus` is applied (eased); `refocus` fades it out at rest. */
+let blur = 1
+/** Eased nearness in focus; null snaps to the goal on the next frame. */
+let focusState: number | null = null
+/** Keep drawing until then so the focus pull can settle after the pointer stops. */
+let settleUntil = 0
+let nearnessGrid: { data: Uint8ClampedArray; width: number; height: number } | null = null
 let frame: number | null = null
 let lastTick: number | null = null
 let visible = true
@@ -289,15 +403,98 @@ function stopFrames(): void {
   lastTick = null
 }
 
+/** Keep a small CPU copy of the depth map: the focus pull samples it every frame. */
+function readNearnessGrid(image: CanvasImageSource & { width: number; height: number }): void {
+  nearnessGrid = null
+  const scale = Math.min(1, FOCUS_GRID / Math.max(1, image.width, image.height))
+  const width = Math.max(1, Math.round(image.width * scale))
+  const height = Math.max(1, Math.round(image.height * scale))
+  const canvas = document.createElement('canvas')
+  canvas.width = width
+  canvas.height = height
+  const context = canvas.getContext('2d', { willReadFrequently: true })
+  if (!context) {
+    return
+  }
+  try {
+    context.drawImage(image, 0, 0, width, height)
+    nearnessGrid = { data: context.getImageData(0, 0, width, height).data, width, height }
+  } catch {
+    // A tainted canvas: depth of field keeps its focus at `focus`.
+  }
+}
+
+function nearnessAt(u: number, v: number): number | null {
+  const grid = nearnessGrid
+  if (!grid) {
+    return null
+  }
+  const x = Math.min(grid.width - 1, Math.max(0, Math.floor(u * grid.width)))
+  const y = Math.min(grid.height - 1, Math.max(0, Math.floor(v * grid.height)))
+  return grid.data[(y * grid.width + x) * 4]! / 255
+}
+
+/** Average nearness around a point over the photo (0..1, y down): the centre and a ring of 8. */
+function nearnessAround(u: number, v: number): number | null {
+  const centre = nearnessAt(u, v)
+  if (centre === null) {
+    return null
+  }
+  let sum = centre * 2
+  let weight = 2
+  for (let i = 0; i < 8; i++) {
+    const angle = (i * Math.PI) / 4
+    sum += nearnessAt(u + Math.cos(angle) * 0.02, v + Math.sin(angle) * 0.02) ?? centre
+    weight += 1
+  }
+  return sum / weight
+}
+
+/** Ease the depth-of-field focus toward the depth under the pointer (or the sway). */
+function pullFocus(dt: number): void {
+  if (!uniforms) {
+    return
+  }
+  const box = focusUv ?? [pointer[0] * 0.5 + 0.5, pointer[1] * 0.5 + 0.5]
+  // The pointer is over the canvas box; the depth map is in image space.
+  const scale = uniforms.uFitScale.value
+  const offset = uniforms.uFitOffset.value
+  const under = nearnessAround(box[0] * scale.x + offset.x, box[1] * scale.y + offset.y) ?? props.focus
+  const goal = props.focus + (under - props.focus) * follow
+  focusState = focusState === null ? goal : focusState + (goal - focusState) * (1 - Math.exp(-dt / FOCUS_PULL))
+  uniforms.uDofFocus.value = focusState
+}
+
 function tick(now: number): void {
   frame = null
   if (!renderer || !scene || !camera || !uniforms || !imageTexture || !depthTexture || !plateTarget) {
     lastTick = null
     return
   }
+  const swaying = props.idle === 'sway' && !engaged && visible
+  if (swaying) {
+    const t = now / 1000 + swayPhase
+    target[0] = Math.sin((t * Math.PI * 2) / 7) * 0.6
+    target[1] = Math.sin((t * Math.PI * 2) / 11) * 0.35
+  }
   const dt = lastTick === null ? 1 / 60 : Math.min(0.1, (now - lastTick) / 1000)
   const ease = easeFactor(dt, props.smoothing)
   let moving = false
+
+  const followGoal = engaged || swaying ? 1 : 0
+  const blurGoal = engaged || !props.refocus ? 1 : 0
+  if (Math.abs(followGoal - follow) > 1e-3) {
+    follow += (followGoal - follow) * easeFactor(dt, BLUR_FADE)
+    moving = true
+  } else {
+    follow = followGoal
+  }
+  if (Math.abs(blurGoal - blur) > 1e-3) {
+    blur += (blurGoal - blur) * easeFactor(dt, BLUR_FADE)
+    moving = true
+  } else {
+    blur = blurGoal
+  }
   for (const axis of [0, 1] as const) {
     const delta = target[axis] - pointer[axis]
     if (Math.abs(delta) > 1e-4) {
@@ -307,11 +504,21 @@ function tick(now: number): void {
       pointer[axis] = target[axis]
     }
   }
-  if (!moving && !dirty) {
+  if (moving && props.defocus > 0) {
+    settleUntil = now + 800
+  }
+  if (!moving && !dirty && !swaying && now > settleUntil) {
     lastTick = null
+    if (!engaged) {
+      emit('settled')
+    }
     return
   }
   dirty = false
+  if (props.defocus > 0) {
+    pullFocus(dt)
+  }
+  uniforms.uBlur.value = props.defocus * blur
   // Screen y grows downwards; uv y grows upwards.
   uniforms.uPointer.value.set(pointer[0], -pointer[1])
   renderer.setRenderTarget(null)
@@ -325,46 +532,58 @@ function tick(now: number): void {
 }
 
 function steer(x: number, y: number): void {
+  engaged = true
   target[0] = Math.max(-1, Math.min(1, x))
   target[1] = Math.max(-1, Math.min(1, y))
   requestFrame()
 }
 
+function release(): void {
+  engaged = false
+  focusUv = null
+  target[0] = 0
+  target[1] = 0
+  requestFrame()
+}
+
 /* ---------------- input ---------------- */
 
+// The pointer only steers while it is over the photo itself.
 function onPointerMove(event: PointerEvent): void {
   if (event.pointerType === 'touch') {
     return
   }
   const root = rootRef.value
-  if (!root) {
+  if (!root || !props.active) {
     return
   }
   const rect = root.getBoundingClientRect()
   if (rect.width <= 0 || rect.height <= 0) {
     return
   }
-  const inside =
-    event.clientX >= rect.left &&
-    event.clientX <= rect.right &&
-    event.clientY >= rect.top &&
-    event.clientY <= rect.bottom
-  if (!inside) {
-    steer(0, 0)
+  const u = (event.clientX - rect.left) / rect.width
+  const v = (event.clientY - rect.top) / rect.height
+  if (u < 0 || u > 1 || v < 0 || v > 1) {
+    if (engaged) {
+      release()
+    }
     return
   }
-  steer(((event.clientX - rect.left) / rect.width) * 2 - 1, ((event.clientY - rect.top) / rect.height) * 2 - 1)
+  steer(u * 2 - 1, v * 2 - 1)
+  focusUv = [u, v]
 }
 
 function onPointerOut(event: PointerEvent): void {
   // `relatedTarget` is null when the pointer leaves the window.
-  if (!event.relatedTarget) {
-    steer(0, 0)
+  if (!event.relatedTarget && engaged) {
+    release()
   }
 }
 
 function onBlur(): void {
-  steer(0, 0)
+  if (engaged) {
+    release()
+  }
 }
 
 /* iOS asks for motion access only from a user gesture; any tap will do. */
@@ -432,6 +651,10 @@ function updateFit(): void {
     uniforms.uFitScale.value.set(scale, 1)
     uniforms.uFitOffset.value.set((1 - scale) / 2, 0)
   }
+  // Image texels per device pixel: the canvas height spans uFitScale.y of the image.
+  const devicePixels = height * renderer.getPixelRatio()
+  const texelsPerPixel = (image.height * uniforms.uFitScale.value.y) / Math.max(1, devicePixels)
+  uniforms.uColourLod.value = Math.max(0, Math.log2(texelsPerPixel))
   dirty = true
   requestFrame()
 }
@@ -584,7 +807,7 @@ function rebuildPlate(): void {
     return
   }
   updateSteps()
-  const next = buildPlate(threeModule, imageTexture, depthTexture)
+  const next = buildPlate(threeModule, imageTexture, marchDepth?.texture ?? depthTexture)
   plateTarget?.dispose()
   plateTarget = next
   uniforms.uPlate.value = next.texture
@@ -639,9 +862,24 @@ async function loadTextures(): Promise<void> {
     imageTexture = image
     depthTexture = depth
     uniforms.uImage.value = image
-    uniforms.uDepth.value = depth
-    const depthImage = depth.image as { width: number; height: number }
+    const colourImage = image.image as { height: number }
+    uniforms.uColourHeight.value = colourImage.height
+    const depthImage = depth.image as CanvasImageSource & { width: number; height: number }
     uniforms.uDepthSize.value.set(depthImage.width, depthImage.height)
+    readNearnessGrid(depthImage)
+    focusState = null
+    marchDepth?.dispose()
+    marchDepth = createTarget(threeModule, depthImage.width, depthImage.height, true)
+    runPass(
+      threeModule,
+      flattenShader,
+      {
+        uSource: { value: depth },
+        uTexel: { value: new threeModule.Vector2(1 / depthImage.width, 1 / depthImage.height) },
+      },
+      marchDepth,
+    )
+    uniforms.uDepth.value = marchDepth.texture
     rebuildPlate()
     updateFit()
   } catch {
@@ -686,6 +924,10 @@ function init(): boolean {
     uFocus: { value: props.focus },
     uAspect: { value: 1 },
     uSteps: { value: 8 },
+    uBlur: { value: 0 },
+    uDofFocus: { value: props.focus },
+    uColourHeight: { value: 1 },
+    uColourLod: { value: 0 },
   }
   material = new threeModule.ShaderMaterial({ uniforms, vertexShader, fragmentShader, transparent: true })
   mesh = new threeModule.Mesh(new threeModule.PlaneGeometry(2, 2), material)
@@ -731,6 +973,7 @@ onBeforeUnmount(() => {
   imageTexture?.dispose()
   depthTexture?.dispose()
   plateTarget?.dispose()
+  marchDepth?.dispose()
   material?.dispose()
   mesh?.geometry.dispose()
   renderer?.dispose()
@@ -766,6 +1009,23 @@ watch(
       dirty = true
       requestFrame()
     }
+  },
+)
+
+watch(
+  () => props.active,
+  active => {
+    if (!active && engaged) {
+      release()
+    }
+  },
+)
+
+watch(
+  () => [props.defocus, props.refocus, props.idle],
+  () => {
+    dirty = true
+    requestFrame()
   },
 )
 </script>

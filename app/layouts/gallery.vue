@@ -64,6 +64,10 @@ function toFileResponseSummary(file: FileSummary): FileResponse {
   if (file.recompose) {
     metadata.recompose = file.recompose
   }
+  if (file.depthMapUrl) {
+    metadata.depthMapUrl = file.depthMapUrl
+    metadata.depthMapVersion = file.depthMapVersion
+  }
   return {
     id: file.id,
     title: '',
