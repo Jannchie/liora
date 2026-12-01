@@ -112,7 +112,7 @@ onClickOutside(rootRef, closeSheet, { ignore: ['[role="listbox"]'] })
           class="flex h-7 w-13 items-center justify-center rounded-full transition-colors group-focus-visible:shadow-[var(--ring-focus)]"
           :class="sheetOpen || sheetHoldsCurrent ? 'bg-fill-active' : ''"
         >
-          <Icon :name="sheetOpen ? 'jannchie:x' : 'tabler:menu-2'" class="h-5 w-5" />
+          <Icon :name="sheetOpen ? 'jannchie:x' : 'jannchie:menu'" class="h-5 w-5" />
         </span>
         <span class="max-w-full truncate px-1 text-[11px] font-medium leading-tight">{{
           t('common.actions.menu')

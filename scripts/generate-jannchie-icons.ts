@@ -13,7 +13,7 @@ import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import process from 'node:process'
 
-const VERSION = '0.10.0'
+const VERSION = '0.21.2'
 const SOURCE_URL = `https://cdn.jsdelivr.net/npm/@jannchie/iconify-json@${VERSION}/icons.json`
 const ROOT = join(import.meta.dirname, '..')
 const OUTPUT = join(ROOT, 'app/assets/icons/jannchie.json')

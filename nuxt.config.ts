@@ -282,7 +282,7 @@ export default defineNuxtConfig({
     },
   },
   icon: {
-    // Subset vendored by `pnpm icons:generate`; brand logos stay on tabler.
+    // Subset vendored by `pnpm icons:generate`; brand logos come from simple-icons.
     customCollections: [jannchieIcons],
   },
   sentry: {

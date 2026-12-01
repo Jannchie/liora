@@ -320,7 +320,7 @@ function handleReset(): void {
               class="w-full"
               :placeholder="t('admin.site.fields.github.placeholder')"
               :disabled="saving || loadingSettings"
-              icon="tabler:brand-github"
+              icon="simple-icons:github"
             />
           </UFormField>
           <UFormField label="X (Twitter)">
@@ -329,7 +329,7 @@ function handleReset(): void {
               class="w-full"
               :placeholder="t('admin.site.fields.twitter.placeholder')"
               :disabled="saving || loadingSettings"
-              icon="tabler:brand-x"
+              icon="simple-icons:x"
             />
           </UFormField>
           <UFormField label="Instagram">
@@ -338,7 +338,7 @@ function handleReset(): void {
               class="w-full"
               :placeholder="t('admin.site.fields.instagram.placeholder')"
               :disabled="saving || loadingSettings"
-              icon="tabler:brand-instagram"
+              icon="simple-icons:instagram"
             />
           </UFormField>
           <UFormField label="YouTube">
@@ -347,7 +347,7 @@ function handleReset(): void {
               class="w-full"
               :placeholder="t('admin.site.fields.youtube.placeholder')"
               :disabled="saving || loadingSettings"
-              icon="tabler:brand-youtube"
+              icon="simple-icons:youtube"
             />
           </UFormField>
           <UFormField label="Bilibili">
@@ -356,7 +356,7 @@ function handleReset(): void {
               class="w-full"
               :placeholder="t('admin.site.fields.bilibili.placeholder')"
               :disabled="saving || loadingSettings"
-              icon="tabler:brand-bilibili"
+              icon="simple-icons:bilibili"
             />
           </UFormField>
           <UFormField label="TikTok">
@@ -365,7 +365,7 @@ function handleReset(): void {
               class="w-full"
               :placeholder="t('admin.site.fields.tiktok.placeholder')"
               :disabled="saving || loadingSettings"
-              icon="tabler:brand-tiktok"
+              icon="simple-icons:tiktok"
             />
           </UFormField>
           <UFormField label="LinkedIn">
@@ -374,7 +374,7 @@ function handleReset(): void {
               class="w-full"
               :placeholder="t('admin.site.fields.linkedin.placeholder')"
               :disabled="saving || loadingSettings"
-              icon="tabler:brand-linkedin"
+              icon="simple-icons:linkedin"
             />
           </UFormField>
           <UFormField label="Weibo">
@@ -383,7 +383,7 @@ function handleReset(): void {
               class="w-full"
               :placeholder="t('admin.site.fields.weibo.placeholder')"
               :disabled="saving || loadingSettings"
-              icon="tabler:brand-weibo"
+              icon="simple-icons:sinaweibo"
             />
           </UFormField>
         </div>

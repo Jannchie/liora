@@ -157,14 +157,14 @@ const headerSocialLinks = computed<SocialLink[]>(() => {
   }
 
   appendLink('Homepage', social?.homepage, 'jannchie:home')
-  appendLink('GitHub', social?.github, 'tabler:brand-github')
-  appendLink('X', social?.twitter, 'tabler:brand-x')
-  appendLink('Instagram', social?.instagram, 'tabler:brand-instagram')
-  appendLink('YouTube', social?.youtube, 'tabler:brand-youtube')
-  appendLink('TikTok', social?.tiktok, 'tabler:brand-tiktok')
-  appendLink('Bilibili', social?.bilibili, 'tabler:brand-bilibili')
-  appendLink('LinkedIn', social?.linkedin, 'tabler:brand-linkedin')
-  appendLink('Weibo', social?.weibo, 'tabler:brand-weibo')
+  appendLink('GitHub', social?.github, 'simple-icons:github')
+  appendLink('X', social?.twitter, 'simple-icons:x')
+  appendLink('Instagram', social?.instagram, 'simple-icons:instagram')
+  appendLink('YouTube', social?.youtube, 'simple-icons:youtube')
+  appendLink('TikTok', social?.tiktok, 'simple-icons:tiktok')
+  appendLink('Bilibili', social?.bilibili, 'simple-icons:bilibili')
+  appendLink('LinkedIn', social?.linkedin, 'simple-icons:linkedin')
+  appendLink('Weibo', social?.weibo, 'simple-icons:sinaweibo')
   return links
 })
 const isLoading = computed(() => pending.value || isLoadingMore.value)

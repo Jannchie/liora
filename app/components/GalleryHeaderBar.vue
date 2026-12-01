@@ -122,7 +122,7 @@ const touchSquare = 'max-sm:h-10 max-sm:w-10 max-sm:gap-0 max-sm:px-0'
           square
           class="shrink-0 sm:hidden"
           :class="touchSquare"
-          :icon="menuOpen ? 'jannchie:x' : 'tabler:menu-2'"
+          :icon="menuOpen ? 'jannchie:x' : 'jannchie:menu'"
           :aria-label="t('common.actions.menu')"
           :aria-expanded="menuOpen"
           :aria-controls="menuId"
